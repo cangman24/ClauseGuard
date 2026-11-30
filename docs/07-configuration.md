@@ -54,6 +54,7 @@ class Settings(BaseSettings):
 | `DEEPSEEK_API_KEY` | 空 | 空则 Fake LLM |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容 |
 | `DEEPSEEK_MODEL` | `deepseek-chat` | |
+| `DEEPSEEK_MIN_JSON_TOKENS` | 0 | 结构化回答的最低输出预算。思考模型可设为 2048，截断后最多提高预算重试一次。 |
 | `LLM_TIMEOUT_SECONDS` | `30` | 读超时 |
 | `LLM_MAX_RETRIES` | `3` | 仅可重试错误 |
 | `EMBEDDING_API_KEY` / `BASE_URL` | 空 | 两者都有才走远程 OpenAI 兼容接口 |

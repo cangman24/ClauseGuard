@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from pydantic import BaseModel, Field
 
 from app.core.exceptions import LLMOutputError, LLMProviderError
@@ -9,6 +11,8 @@ from app.prompts.faithfulness import FAITHFULNESS_SYSTEM, FAITHFULNESS_USER
 from app.providers.base import LLMProvider
 from app.providers.json_parser import parse_model
 from app.schemas.retrieval import RetrievedChunk
+
+logger = logging.getLogger(__name__)
 
 
 class FaithfulnessResult(BaseModel):
@@ -30,24 +34,34 @@ class FaithfulnessChecker:
         tool_results_text: str,
     ) -> FaithfulnessResult:
         evidence = "\n".join(f"[{c.chunk_id}] {c.content}" for c in chunks[:8]) or "(none)"
-        try:
-            response = await self._llm.generate(
-                [
-                    {"role": "system", "content": FAITHFULNESS_SYSTEM},
-                    {
-                        "role": "user",
-                        "content": FAITHFULNESS_USER.format(
-                            query=query,
-                            answer=answer,
-                            evidence=evidence,
-                            tool_results=tool_results_text or "(none)",
-                        ),
-                    },
-                ],
-                temperature=0.0,
-                max_tokens=256,
-                response_format={"type": "json_object"},
-            )
-            return parse_model(response.content, FaithfulnessResult)
-        except (LLMProviderError, LLMOutputError):
-            return FaithfulnessResult(supported=False, rationale="checker_unavailable")
+        messages = [
+            {"role": "system", "content": FAITHFULNESS_SYSTEM},
+            {
+                "role": "user",
+                "content": FAITHFULNESS_USER.format(
+                    query=query,
+                    answer=answer,
+                    evidence=evidence,
+                    tool_results=tool_results_text or "(none)",
+                ),
+            },
+        ]
+        for max_tokens in (256, 2048):
+            try:
+                response = await self._llm.generate(
+                    messages,
+                    temperature=0.0,
+                    max_tokens=max_tokens,
+                    response_format={"type": "json_object"},
+                )
+                return parse_model(response.content, FaithfulnessResult)
+            except LLMOutputError:
+                if max_tokens == 2048:
+                    logger.warning("faithfulness_check_invalid_json")
+            except LLMProviderError as exc:
+                logger.warning(
+                    "faithfulness_check_provider_error",
+                    extra={"error_code": exc.error_code.value},
+                )
+                break
+        return FaithfulnessResult(supported=False, rationale="checker_unavailable")

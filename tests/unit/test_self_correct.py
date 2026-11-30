@@ -53,3 +53,17 @@ async def test_self_correct_rewrites_unsupported_answer() -> None:
     assert corrected is True
     assert judged.supported is True
     assert "定制" in answer
+
+
+@pytest.mark.asyncio
+async def test_checker_retries_incomplete_json_without_skipping_validation() -> None:
+    llm = _SequenceLLM()
+    result = await FaithfulnessChecker(llm).check(
+        query="定制杯能退吗",
+        answer="质量问题可退货",
+        chunks=[],
+        tool_results_text="定制杯存在质量问题时可退货。",
+    )
+
+    assert llm.calls == 2
+    assert result.supported

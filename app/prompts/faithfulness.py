@@ -1,8 +1,8 @@
 """Faithfulness self-check prompt."""
 
-FAITHFULNESS_SYSTEM = """你检测客服回答是否忠实于证据。只输出 JSON。
-supported：回答中的事实是否都能在证据或工具结果中找到
-hallucinated_spans：不被支持的短语
+FAITHFULNESS_SYSTEM = """检查回答中的事实是否都有下方证据或工具结果支持。只输出一个 JSON 对象。
+supported 为布尔值。hallucinated_spans 只列回答中缺乏支持的短语。
+rationale 写一句简短理由。缺少必要依据时，supported 为 false。
 """
 
 FAITHFULNESS_USER = """问题：{query}

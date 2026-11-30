@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 import httpx
 
 from app.config.settings import Settings
-from app.core.exceptions import LLMProviderError
+from app.core.exceptions import LLMOutputError, LLMProviderError
 from app.core.retry import is_retryable_status, with_exponential_backoff
 from app.providers.base import LLMResponse
 from app.schemas.common import TokenUsage
@@ -65,8 +65,18 @@ class DeepSeekProvider:
         }
         if response_format is not None:
             payload["response_format"] = response_format
+            if response_format.get("type") == "json_object":
+                payload["max_tokens"] = max(max_tokens, self._settings.deepseek_min_json_tokens)
+
+        retry_truncated_json = bool(
+            response_format
+            and response_format.get("type") == "json_object"
+            and self._settings.deepseek_min_json_tokens
+        )
+        finish_reason = None
 
         async def _call() -> LLMResponse:
+            nonlocal finish_reason
             try:
                 response = await self._client.post(
                     "/chat/completions",
@@ -92,7 +102,9 @@ class DeepSeekProvider:
 
             body = response.json()
             try:
-                content = body["choices"][0]["message"]["content"]
+                choice = body["choices"][0]
+                finish_reason = choice.get("finish_reason")
+                content = choice["message"]["content"]
             except (KeyError, IndexError, TypeError) as exc:
                 raise LLMProviderError("DeepSeek response missing choices") from exc
             usage_raw = body.get("usage") or {}
@@ -105,11 +117,27 @@ class DeepSeekProvider:
                 content=content or "", usage=usage, model=self._settings.deepseek_model
             )
 
-        return await with_exponential_backoff(
-            _call,
-            max_attempts=self._settings.llm_max_retries,
-            operation_name="deepseek.generate",
-        )
+        usage = TokenUsage()
+        for attempt in range(2):
+            result = await with_exponential_backoff(
+                _call,
+                max_attempts=self._settings.llm_max_retries,
+                operation_name="deepseek.generate",
+            )
+            usage = TokenUsage(
+                prompt_tokens=usage.prompt_tokens + result.usage.prompt_tokens,
+                completion_tokens=usage.completion_tokens + result.usage.completion_tokens,
+                total_tokens=usage.total_tokens + result.usage.total_tokens,
+            )
+            if finish_reason != "length" or not retry_truncated_json:
+                result.usage = usage
+                return result
+            if attempt == 1:
+                raise LLMOutputError("Model response exceeded its output budget")
+            budget = max(max_tokens, self._settings.deepseek_min_json_tokens)
+            payload["max_tokens"] = max(budget, min(budget * 2, 8192))
+            logger.warning("model_output_truncated_retrying")
+        raise LLMOutputError("Model response exceeded its output budget")
 
     async def stream(
         self,

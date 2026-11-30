@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import re
 import time
 
 from pydantic import BaseModel, Field
@@ -16,6 +18,8 @@ from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
 from app.schemas.common import LatencyBreakdown, TokenUsage
 from app.schemas.retrieval import Citation
+
+logger = logging.getLogger(__name__)
 
 
 class AnswerPayload(BaseModel):
@@ -87,7 +91,8 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
         )
         payload = parse_model(response.content, AnswerPayload)
         usage = response.usage
-    except (LLMProviderError, LLMOutputError):
+    except (LLMProviderError, LLMOutputError) as exc:
+        logger.warning("answer_generation_fallback", extra={"error_code": exc.error_code.value})
         payload = AnswerPayload(
             answer=_extractive_fallback(state["user_query"], evidence, tool_text),
             citation_chunk_ids=[chunks[0].chunk_id] if chunks else [],
@@ -130,15 +135,21 @@ async def refuse_node(state: AgentState) -> dict:
 
 def _extractive_fallback(query: str, evidence: str, tool_text: str) -> str:
     if evidence and evidence != "(无检索结果)":
-        snippet = evidence.split("\n", 1)[-1][:240].strip()
-        return f"暂时无法生成完整答复。相关资料节选：\n\n> {snippet}\n\n请以原文为准。"
+        first_chunk = re.split(r"\n\n\[[^\]\n]+\] ", evidence, maxsplit=1)[0]
+        content = first_chunk.split("\n", 1)[-1].strip()
+        snippet = content[:240].rstrip()
+        if len(content) > 240:
+            snippet += "…"
+        quoted = "\n".join(f"> {line}" for line in snippet.splitlines())
+        return f"暂时无法生成完整答复。相关资料节选：\n\n{quoted}\n\n请以原文为准。"
     if tool_text and tool_text != "(无)":
         return "已查询到系统数据，但暂时无法可靠地整理答复。请稍后重试或转人工。"
     return "暂时无法基于现有信息给出可靠答复，请补充相关信息或转人工。"
 
 
-def _offline_answer(state: AgentState) -> tuple[str, set[str]]:
-    """Use only retrieved text or whitelisted tool fields when no LLM is configured."""
+def _offline_answer(state: AgentState, *, model_configured: bool = False) -> tuple[str, set[str]]:
+    """Use only retrieved text or whitelisted tool fields for a fallback answer."""
+    reason = "模型暂未完成回答校验" if model_configured else "当前未配置生成模型"
     strategy = state.get("strategy")
     if strategy == RetrievalStrategy.DIRECT:
         return "你好，我可以帮你查看商品政策、订单、物流和售后问题。", set()
@@ -192,7 +203,7 @@ def _offline_answer(state: AgentState) -> tuple[str, set[str]]:
                 title = str(item.get("title") or "相关政策")
                 excerpt = str(item.get("content") or "").strip()[:260]
                 return (
-                    f"当前未配置生成模型。找到《{title}》中的资料节选，请核对原文：\n\n> {excerpt}",
+                    f"{reason}。找到《{title}》中的资料节选，请核对原文：\n\n> {excerpt}",
                     set(),
                 )
 
@@ -201,7 +212,7 @@ def _offline_answer(state: AgentState) -> tuple[str, set[str]]:
         chunk = chunks[0]
         excerpt = chunk.content.strip()[:260]
         return (
-            f"当前未配置生成模型，以下是《{chunk.title}》的资料节选，请核对原文：\n\n> {excerpt}",
+            f"{reason}，以下是《{chunk.title}》的资料节选，请核对原文：\n\n> {excerpt}",
             {chunk.chunk_id},
         )
     return (
