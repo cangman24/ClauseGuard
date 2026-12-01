@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     retrieval_top_k_complex: int = 8
     rrf_k: int = 60
     rerank_top_n: int = 5
+    threshold_route_enabled: bool = False
     max_retrieval_hops: int = 3
 
     token_budget: int = 128_000

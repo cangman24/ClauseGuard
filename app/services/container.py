@@ -19,6 +19,7 @@ from app.retrieval.cache import MemoryRetrievalCache, RedisRetrievalCache
 from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.ingest import ingest_knowledge
 from app.retrieval.reranker import DocumentReranker
+from app.retrieval.threshold import ThresholdRoute
 from app.retrieval.vector import VectorRetriever
 from app.services.chat_service import ChatService
 from app.services.seed import seed_demo_data
@@ -76,7 +77,7 @@ async def build_retrieval(settings: Settings, redis):
         if redis is not None
         else MemoryRetrievalCache(ttl_seconds=settings.retrieval_cache_ttl_seconds)
     )
-    bm25, store, _ = await ingest_knowledge(
+    bm25, store, chunks = await ingest_knowledge(
         settings.knowledge_dir,
         embedder,
         settings=settings,
@@ -84,10 +85,17 @@ async def build_retrieval(settings: Settings, redis):
         qdrant_collection=settings.qdrant_collection,
         embedding_dim=getattr(embedder, "dim", settings.embedding_dim),
     )
+    threshold_route = ThresholdRoute(chunks) if settings.threshold_route_enabled else None
     retriever = HybridRetriever(
-        bm25, VectorRetriever(store, embedder), rrf_k=settings.rrf_k, cache=cache
+        bm25,
+        VectorRetriever(store, embedder),
+        rrf_k=settings.rrf_k,
+        cache=cache,
+        threshold_route=threshold_route,
     )
-    reranker = DocumentReranker(CrossEncoderRerankProvider(settings))
+    reranker = DocumentReranker(
+        CrossEncoderRerankProvider(settings), threshold_route=threshold_route
+    )
     return retriever, reranker, store
 
 

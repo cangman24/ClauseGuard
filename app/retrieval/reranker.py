@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from app.providers.base import RerankProvider
+from app.retrieval.threshold import ThresholdRoute, prioritize
 from app.schemas.retrieval import RetrievedChunk
 
 
 class DocumentReranker:
-    def __init__(self, provider: RerankProvider) -> None:
+    def __init__(
+        self, provider: RerankProvider, *, threshold_route: ThresholdRoute | None = None
+    ) -> None:
         self._provider = provider
+        self._threshold_route = threshold_route
 
     async def rerank(
         self,
@@ -28,4 +32,25 @@ class DocumentReranker:
             chunk.rank = new_rank
             chunk.source = "rerank"
             results.append(chunk)
+        selected = self._threshold_route.match(query) if self._threshold_route else None
+        if selected:
+            candidate = next(
+                (chunk for chunk in chunks if chunk.chunk_id == selected.chunk_id), None
+            )
+            if candidate is not None:
+                prioritized = next(
+                    (chunk for chunk in results if chunk.chunk_id == selected.chunk_id), candidate
+                )
+                ordered = prioritize(results, prioritized, top_n)
+                return [
+                    chunk.model_copy(
+                        update={
+                            "rank": rank,
+                            "source": "threshold_heading"
+                            if chunk.chunk_id == selected.chunk_id
+                            else "rerank",
+                        }
+                    )
+                    for rank, chunk in enumerate(ordered, start=1)
+                ]
         return results

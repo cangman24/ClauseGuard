@@ -9,6 +9,7 @@ from app.core.exceptions import RetrievalError
 from app.retrieval.bm25 import BM25Retriever
 from app.retrieval.cache import RetrievalCache
 from app.retrieval.fusion import reciprocal_rank_fusion
+from app.retrieval.threshold import ThresholdRoute, prioritize
 from app.retrieval.vector import VectorRetriever
 from app.schemas.retrieval import RetrievedChunk
 
@@ -28,17 +29,19 @@ class HybridRetriever:
         *,
         rrf_k: int,
         cache: RetrievalCache | None = None,
+        threshold_route: ThresholdRoute | None = None,
     ) -> None:
         self._bm25 = bm25
         self._vector = vector
         self._rrf_k = rrf_k
         self._cache = cache
+        self._threshold_route = threshold_route
 
     async def retrieve(self, query: str, *, top_k: int) -> list[RetrievedChunk]:
         if self._cache is not None:
             cached = await self._cache.get(query, top_k)
             if cached is not None:
-                return cached
+                return self._reserve_threshold_slot(query, cached, top_k)
         started = time.perf_counter()
         lexical: list[RetrievedChunk] = []
         dense: list[RetrievedChunk] = []
@@ -73,4 +76,10 @@ class HybridRetriever:
         trimmed = fused[:top_k]
         if self._cache is not None:
             await self._cache.set(query, top_k, trimmed)
-        return trimmed
+        return self._reserve_threshold_slot(query, trimmed, top_k)
+
+    def _reserve_threshold_slot(
+        self, query: str, chunks: list[RetrievedChunk], limit: int
+    ) -> list[RetrievedChunk]:
+        selected = self._threshold_route.match(query) if self._threshold_route else None
+        return prioritize(chunks, selected, limit) if selected else chunks
