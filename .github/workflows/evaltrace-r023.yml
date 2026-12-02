@@ -1,0 +1,45 @@
+name: EvalTrace r023 PR regression
+
+on:
+  pull_request:
+    branches: [acceptance/r023-pr-base]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  r023:
+    name: r023 answer and citation
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .candidate
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies from the base revision
+        run: uv sync --project .baseline --python 3.12 --frozen --no-dev --no-install-project
+      - name: Compare actual ClauseGuard API answers
+        run: |
+          .baseline/.venv/bin/python .baseline/tools/evaltrace_r023.py compare \
+            --baseline .baseline --candidate .candidate --output r023-evidence.json
+      - name: Preserve answer and citation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r023-pr-evidence
+          path: r023-evidence.json
+          if-no-files-found: warn
+          retention-days: 7
