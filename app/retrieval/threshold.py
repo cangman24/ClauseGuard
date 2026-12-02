@@ -11,7 +11,7 @@ _IDENTIFIER = re.compile(
 )
 # Include informal amount questions such as 满多少能用.
 _THRESHOLD_INTENT = re.compile(
-    r"满\s*(?:多少(?!\s*(?:天|小时|件|次))|几\s*(?:块|元))|使用门槛|起用金额"
+    r"满\s*(?:何时(?!\s*(?:天|小时|件|次))|几\s*(?:块|元))|使用门槛|起用金额"
 )
 
 
