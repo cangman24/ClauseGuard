@@ -7,6 +7,9 @@ from app.retrieval.hybrid import HybridRetriever
 from app.schemas.agent import ToolResult
 from app.tools.base import Tool, ToolContext
 
+_CROSS_PROVINCE_TERMS = ("跨省", "外省", "其他省", "别的省")
+_ADDRESS_CHANGE_TERMS = ("改派", "改地址", "改收货地址", "改到", "改去", "改成", "换地址")
+
 
 class KnowledgeSearchInput(BaseModel):
     query: str = Field(
@@ -40,7 +43,7 @@ class SearchKnowledgeTool(Tool):
         "何时不用：查真实订单/物流/库存/退款单；券码与叠用优先 get_coupon；有 sku 的保修摘要优先 get_warranty；客服营业时间优先 mcp_store_hours；仓库截单优先 mcp_warehouse_cutoff。"
         "优先：结构化券规则 → get_coupon；有 sku 的保修 → get_warranty；其余政策 → 本工具。"
         "参数 query：1–200 字检索问句，如「7天无理由退货是否含定制」，不要填 ORD1001。"
-        "返回 chunks[{chunk_id, title, content}]，content 已截断，只作政策依据，不能当成某笔订单的事实。"
+        "返回 chunks[{chunk_id, document_id, title, section, content}]，content 已截断，只作政策依据，不能当成某笔订单的事实。"
     )
     risk = ToolRisk.READ
     input_model = KnowledgeSearchInput
@@ -49,13 +52,26 @@ class SearchKnowledgeTool(Tool):
         self._retriever = retriever
 
     async def execute(self, parsed: KnowledgeSearchInput, context: ToolContext) -> ToolResult:
-        chunks = await self._retriever.retrieve(parsed.query, top_k=4)
+        query = parsed.query
+        if (
+            "跨省改派" not in query
+            and any(term in query for term in _CROSS_PROVINCE_TERMS)
+            and any(term in query for term in _ADDRESS_CHANGE_TERMS)
+        ):
+            query = f"{query} 跨省改派"
+        chunks = await self._retriever.retrieve(query, top_k=4)
         return ToolResult(
             name=self.name,
             success=True,
             output={
                 "chunks": [
-                    {"chunk_id": c.chunk_id, "title": c.title, "content": c.content[:400]}
+                    {
+                        "chunk_id": c.chunk_id,
+                        "document_id": c.document_id,
+                        "title": c.title,
+                        "section": c.section,
+                        "content": c.content[:400],
+                    }
                     for c in chunks
                 ]
             },
