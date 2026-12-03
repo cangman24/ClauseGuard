@@ -21,7 +21,12 @@ class BM25Retriever:
 
     def build(self, corpus: list[RetrievedChunk]) -> None:
         self._chunks = list(corpus)
-        tokenized = [tokenize(chunk.content) for chunk in self._chunks]
+        tokenized = [
+            tokenize(f"{chunk.title} {chunk.section or ''} {chunk.content}")
+            if chunk.clause_id
+            else tokenize(chunk.content)
+            for chunk in self._chunks
+        ]
         # BM25Okapi requires a non-empty corpus; keep None if ingest has not run.
         self._bm25 = BM25Okapi(tokenized) if tokenized else None
 

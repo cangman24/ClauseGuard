@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, CircleHelp, Menu, PanelLeftOpen } from "lucide-react";
-import { checkHealth } from "./lib/api";
+import { checkHealth, getCapabilities } from "./lib/api";
 import { useChat } from "./hooks/useChat";
 import { Composer } from "./components/Composer";
 import { Logo } from "./components/Logo";
@@ -18,8 +18,16 @@ const SUGGESTIONS = [
   { icon: "✳", title: "售后处理", prompt: "退货申请需要提供哪些信息？" },
 ];
 
+const TRAVEL_SUGGESTIONS = [
+  { icon: "↗", title: "交通政策", prompt: "因公出差坐高铁二等座可以报销吗？" },
+  { icon: "◎", title: "跨条款问题", prompt: "超过提交期限又缺电子票据，还能补报吗？" },
+  { icon: "◇", title: "住宿额度", prompt: "我这笔住宿费能报多少？" },
+  { icon: "✳", title: "业务操作", prompt: "帮我提交报销申请" },
+];
+
 function App() {
   const chat = useChat();
+  const [domain, setDomain] = useState<"ecommerce" | "travel">("ecommerce");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -35,6 +43,7 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
     void checkHealth(controller.signal).then(setHealthy);
+    void getCapabilities(controller.signal).then((info) => setDomain(info?.assistant_domain ?? "ecommerce"));
     return () => controller.abort();
   }, []);
   useEffect(() => {
@@ -73,7 +82,7 @@ function App() {
       </header>
       {healthy === false && <div className="service-banner" role="status"><strong>暂时无法连接服务</strong><span>请确认后端已启动后重试。</span></div>}
       {chat.active ? <div className="chat-content"><MessageView conversation={chat.active} busy={chat.busy} onConfirm={confirm} onCancel={(messageId) => chat.dismissAction(chat.active!.id, messageId)} /></div>
-        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>询问政策并查看引用，或查看待确认的业务操作。</p><div className="suggestions">{SUGGESTIONS.map((item) => <button key={item.title} onClick={() => suggest(item.prompt)}><span className="suggestion-icon">{item.icon}</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowDown size={15} /></button>)}</div></div></div>}
+        : <div className="welcome"><div className="welcome-inner"><Logo /><h1>有什么可以帮忙的？</h1><p>询问政策并查看引用，或查看待确认的业务操作。</p><div className="suggestions">{(domain === "travel" ? TRAVEL_SUGGESTIONS : SUGGESTIONS).map((item) => <button key={item.title} onClick={() => suggest(item.prompt)}><span className="suggestion-icon">{item.icon}</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowDown size={15} /></button>)}</div></div></div>}
       <Composer busy={chat.busy} onSend={(message) => void chat.send(message)} onStop={chat.stop} draft={draft} onDraft={setDraft} inputRef={inputRef} />
     </main>
     {searchOpen && <SearchDialog conversations={chat.conversations} onClose={() => setSearchOpen(false)} onSelect={selectChat} />}

@@ -16,6 +16,7 @@ from app.agents.nodes.memory import memory_node
 from app.agents.nodes.planner import Planner, planner_node
 from app.agents.nodes.retrieval import retrieval_node
 from app.agents.nodes.router import intent_node, router_node
+from app.agents.nodes.travel import travel_intent_node, travel_router_node, travel_tool_node
 from app.agents.state import AgentState
 from app.config.settings import Settings
 from app.core.enums import RetrievalStrategy
@@ -60,8 +61,18 @@ def build_graph(
 
     graph = StateGraph(AgentState)
     graph.add_node("apply_guardrail", guardrail_node)
-    graph.add_node("classify_intent", partial(intent_node, classifier=classifier))
-    graph.add_node("route_complexity", partial(router_node, router=adaptive))
+    graph.add_node(
+        "classify_intent",
+        travel_intent_node
+        if settings.assistant_domain == "travel"
+        else partial(intent_node, classifier=classifier),
+    )
+    graph.add_node(
+        "route_complexity",
+        travel_router_node
+        if settings.assistant_domain == "travel"
+        else partial(router_node, router=adaptive),
+    )
     graph.add_node(
         "retrieve_docs",
         partial(
@@ -73,7 +84,12 @@ def build_graph(
             settings=settings,
         ),
     )
-    graph.add_node("plan_tasks", partial(planner_node, planner=planner))
+    graph.add_node(
+        "plan_tasks",
+        travel_tool_node
+        if settings.assistant_domain == "travel"
+        else partial(planner_node, planner=planner),
+    )
     graph.add_node("execute_tools", partial(executor_node, registry=registry, settings=settings))
     graph.add_node("generate_answer", partial(generate_node, llm=llm))
     graph.add_node("refuse_answer", refuse_node)
@@ -101,7 +117,9 @@ def build_graph(
         },
     )
     graph.add_edge("retrieve_docs", "generate_answer")
-    graph.add_edge("plan_tasks", "execute_tools")
+    graph.add_edge(
+        "plan_tasks", "compact_memory" if settings.assistant_domain == "travel" else "execute_tools"
+    )
     graph.add_edge("execute_tools", "generate_answer")
     graph.add_edge("generate_answer", "check_faithfulness")
     graph.add_edge("refuse_answer", "compact_memory")

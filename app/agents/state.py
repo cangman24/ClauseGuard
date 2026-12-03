@@ -20,6 +20,7 @@ class AgentState(TypedDict, total=False):
     session_id: str
     user_id: str
     user_query: str
+    assistant_domain: str
     messages: list[ChatMessage]
     summary: str
     intent: IntentResult | None

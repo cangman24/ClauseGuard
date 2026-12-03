@@ -11,8 +11,10 @@ from typing import Any
 from app.config.settings import Settings
 from app.core.enums import DocumentCategory
 from app.retrieval.chunking import (
+    CLAUSE_HEADING,
     MAX_CHUNK_CHARS,
     OVERLAP_CHARS,
+    _split_sections,
     _window,
     chunk_markdown,
     stable_chunk_id,
@@ -240,6 +242,18 @@ def parse_path(
     """Partition a file into RetrievedChunk. Markdown heading split is the fallback."""
     source = str(path)
     suffix = path.suffix.lower()
+    if suffix in MARKDOWN_SUFFIXES and any(
+        CLAUSE_HEADING.match(heading)
+        for heading, _ in _split_sections(path.read_text(encoding="utf-8-sig"))
+    ):
+        return _markdown_fallback(
+            path,
+            document_id=document_id,
+            title=title,
+            category=category,
+            source=source,
+            policy_version=policy_version,
+        )
     use_unstructured = partition_fn is not None or (
         unstructured_should_load(settings) and unstructured_available()
     )

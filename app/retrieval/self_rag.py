@@ -50,7 +50,10 @@ class SelfRAGLoop:
         accumulated: dict[str, RetrievedChunk] = {}
         current_query = query
         missing = ""
-        for _hop in range(self._settings.max_retrieval_hops):
+        hop_limit = self._settings.max_retrieval_hops
+        if self._settings.assistant_domain == "travel":
+            hop_limit = min(hop_limit, 3)
+        for _hop in range(hop_limit):
             rewritten = await self._rewriter.rewrite(current_query, missing_aspect=missing)
             queries = list(dict.fromkeys([query, *rewritten]))[:2]
             candidates_by_id: dict[str, RetrievedChunk] = {}
@@ -83,4 +86,8 @@ class SelfRAGLoop:
             )
             return parse_model(response.content, GradeResult)
         except (LLMProviderError, LLMOutputError):
-            return GradeResult(relevant=bool(chunks), sufficient=bool(chunks), rationale="fallback")
+            return GradeResult(
+                relevant=bool(chunks),
+                sufficient=bool(chunks) and self._settings.assistant_domain != "travel",
+                rationale="fallback",
+            )

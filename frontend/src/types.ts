@@ -5,6 +5,8 @@ export interface Citation {
   title: string;
   chunk_id: string;
   section: string | null;
+  clause_id?: string | null;
+  policy_version?: string | null;
 }
 
 export interface ActionProposal {
@@ -37,6 +39,7 @@ export interface ChatRequest {
 }
 
 export interface Capabilities {
+  assistant_domain?: "ecommerce" | "travel";
   database: string;
   cache: string;
   vector_store: string;

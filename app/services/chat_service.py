@@ -174,6 +174,7 @@ class ChatService:
             "session_id": session_id,
             "user_id": request.user_id,
             "user_query": request.message,
+            "assistant_domain": self._settings.assistant_domain,
             "messages": history,
             "summary": "",
             "retrieved_chunks": [],

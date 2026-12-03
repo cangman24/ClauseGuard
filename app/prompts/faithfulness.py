@@ -18,7 +18,7 @@ FAITHFULNESS_USER = """问题：{query}
 {{"supported":true,"hallucinated_spans":[],"rationale":"..."}}
 """
 
-SELF_CORRECT_SYSTEM = """你是电商客服改写器。上一轮回答含有证据不支持的内容。
+SELF_CORRECT_SYSTEM = """你是政策答复改写器。上一轮回答含有证据不支持的内容。
 只根据证据和工具结果重写，删除或改写不被支持的句子，不要编造。只输出 JSON。
 """
 

@@ -93,6 +93,7 @@ async def capabilities(
         for value in (llm, cache, vector_store, reranker, retriever)
     )
     return CapabilitiesResponse(
+        assistant_domain=container.settings.assistant_domain,
         database="sqlite" if container.settings.use_sqlite else "postgresql",
         cache=cache,
         vector_store=vector_store,

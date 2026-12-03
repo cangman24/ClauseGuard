@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from app.agents.state import AgentState
 from app.core.enums import RetrievalStrategy
 from app.core.exceptions import LLMOutputError, LLMProviderError
-from app.prompts.answer import ANSWER_SYSTEM, ANSWER_USER
+from app.prompts.answer import ANSWER_SYSTEM, ANSWER_USER, TRAVEL_ANSWER_SYSTEM
 from app.providers.base import LLMProvider
 from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
@@ -30,6 +30,14 @@ class AnswerPayload(BaseModel):
 
 async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
     started = time.perf_counter()
+    if (
+        state.get("assistant_domain") == "travel"
+        and state.get("strategy") == RetrievalStrategy.DIRECT
+    ):
+        return {
+            "final_answer": "你好，我可以帮你查询差旅交通、住宿、票据和报销时限政策。",
+            "citations": [],
+        }
     chunks = state.get("retrieved_chunks") or []
     tools = state.get("tool_results") or []
     if tools and all(not tool.success for tool in tools):
@@ -64,13 +72,20 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
                 title=chunk.title,
                 chunk_id=chunk.chunk_id,
                 section=chunk.section,
+                clause_id=chunk.clause_id,
+                policy_version=chunk.policy_version if chunk.clause_id else None,
             )
             for chunk in chunks
             if chunk.chunk_id in citation_ids
         ]
         return {"final_answer": answer, "citations": citations, "refused": False}
     messages = [
-        {"role": "system", "content": ANSWER_SYSTEM},
+        {
+            "role": "system",
+            "content": TRAVEL_ANSWER_SYSTEM
+            if state.get("assistant_domain") == "travel"
+            else ANSWER_SYSTEM,
+        },
         {
             "role": "user",
             "content": ANSWER_USER.format(
@@ -104,6 +119,8 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
             title=chunk.title,
             chunk_id=chunk.chunk_id,
             section=chunk.section,
+            clause_id=chunk.clause_id,
+            policy_version=chunk.policy_version if chunk.clause_id else None,
         )
         for chunk in chunks
         if chunk.chunk_id in set(payload.citation_chunk_ids)
@@ -127,7 +144,11 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
 
 async def refuse_node(state: AgentState) -> dict:
     return {
-        "final_answer": "这个问题超出电商客服范围，我无法协助。如需购物、订单、物流或售后帮助，请换个问题。",
+        "final_answer": (
+            "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。"
+            if state.get("assistant_domain") == "travel"
+            else "这个问题超出电商客服范围，我无法协助。如需购物、订单、物流或售后帮助，请换个问题。"
+        ),
         "refused": True,
         "citations": [],
     }

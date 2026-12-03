@@ -3,6 +3,8 @@
 import os
 
 os.environ["APP_ENV"] = "testing"
+os.environ["ASSISTANT_DOMAIN"] = "ecommerce"
+os.environ["KNOWLEDGE_DIR"] = "knowledge"
 os.environ["DEEPSEEK_API_KEY"] = ""
 os.environ["CROSS_ENCODER_FORCE"] = "false"
 os.environ["LOCAL_EMBEDDING_FORCE"] = "false"

@@ -17,6 +17,7 @@ class RetrievedChunk(BaseModel):
     section: str | None = None
     chunk_index: int = 0
     policy_version: str = "v1"
+    clause_id: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
 
 
@@ -25,6 +26,8 @@ class Citation(BaseModel):
     title: str
     chunk_id: str
     section: str | None = None
+    clause_id: str | None = None
+    policy_version: str | None = None
 
 
 class RetrievalRequest(BaseModel):

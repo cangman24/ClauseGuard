@@ -11,7 +11,7 @@ function CitationList({ citations }: { citations: Citation[] }) {
   return <div className="citation-list" aria-label="回答来源">
     <span className="citation-heading">来源</span>
     {unique.map((item, index) => <span className="citation" key={item.chunk_id} title={`${item.document_id} · ${item.chunk_id}`}>
-      <span className="citation-index">{index + 1}</span><span>{item.title}{item.section ? ` · ${item.section}` : ""}</span>
+      <span className="citation-index">{index + 1}</span><span>{item.title}{item.section ? ` · ${item.section}` : item.clause_id ? ` · ${item.clause_id}` : ""}{item.policy_version ? ` · ${item.policy_version}` : ""}</span>
     </span>)}
   </div>;
 }

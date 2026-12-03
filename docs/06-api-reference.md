@@ -133,3 +133,9 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 ---
 
 上一章 [05](05-agents-and-tools.md) · 下一章 [07 · 配置](07-configuration.md)
+
+## 条款检索检查
+
+POST /api/v1/admin/retrieve 使用当前服务配置的知识库。请求示例为 {"query":"高铁二等座报销", "top_k":5}。query 长度为 1–2000 字符，top_k 为 1–20，默认 5。
+
+返回检索片段数组，每个片段包含正文、section、clause_id 和 policy_version。旧文档的 clause_id 可为空。该接口用于检查证据，不执行业务写入，也不调用生成模型。它复用管理员权限检查，配置 ADMIN_API_TOKEN 时需提供 x-admin-token，生产环境未配置管理员令牌时禁用。

@@ -10,6 +10,8 @@
 
 对应：`app/config/settings.py`、`.env.example`、`tests/conftest.py`。
 
+差旅模式使用 ASSISTANT_DOMAIN=travel、KNOWLEDGE_DIR=data/policies/travel 和独立的 QDRANT_COLLECTION=clauseguard_travel_v1。ASSISTANT_DOMAIN 默认 ecommerce，切换后需重启服务。差旅分流当前采用规则，工具路径返回尚未开通提示。
+
 ## 加载方式
 
 ### 代码摘要

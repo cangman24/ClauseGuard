@@ -109,6 +109,8 @@ async def faithfulness_node(
                 title=chunk.title,
                 chunk_id=chunk.chunk_id,
                 section=chunk.section,
+                clause_id=chunk.clause_id,
+                policy_version=chunk.policy_version if chunk.clause_id else None,
             )
             for chunk in chunks
             if chunk.chunk_id in citation_ids

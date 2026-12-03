@@ -80,6 +80,8 @@ def dedupe_chunks(
     seen: dict[str, str] = {}
     for chunk in chunks:
         digest = content_sha1(chunk.content)
+        if chunk.clause_id:
+            digest = f"{chunk.document_id}:{chunk.clause_id}:{chunk.policy_version}:{digest}"
         prior = seen.get(digest)
         if prior is not None:
             logger.info(

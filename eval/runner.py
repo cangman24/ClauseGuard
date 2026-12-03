@@ -163,7 +163,7 @@ def eval_intent_overlay() -> dict:
     }
 
 
-async def eval_retrieval() -> dict:
+async def eval_retrieval(*, knowledge_dir: str = "knowledge", dataset: Path = RAG_PATH) -> dict:
     from app.config.settings import get_settings
     from app.providers.embeddings import build_embedding_provider
     from app.providers.reranker import CrossEncoderRerankProvider, LexicalRerankProvider
@@ -177,17 +177,37 @@ async def eval_retrieval() -> dict:
     dense_backend = getattr(embedder, "backend", "vector")
     vector_label = "hash-vector" if dense_backend == "hash" else dense_backend
     hybrid_label = f"bm25+{vector_label}+rrf"
-    bm25, store, _ = await ingest_to_memory("knowledge", embedder)
+    bm25, store, _ = await ingest_to_memory(knowledge_dir, embedder)
     vector = VectorRetriever(store, embedder)
     hybrid = HybridRetriever(bm25, vector, rrf_k=60)
-    rows = load_jsonl(RAG_PATH)
+    source_rows = load_jsonl(dataset)
+    rows = [row for row in source_rows if row.get("case_type") != "unsupported"]
+    if not rows:
+        raise ValueError("Retrieval evaluation requires at least one answerable case")
 
     async def _run(name: str, retrieve) -> dict:
         precs1, recalls3, hits1, hits3, mrrs = [], [], [], [], []
+        clause_hits, clause_total = 0, 0
+        clause_samples = []
         for row in rows:
             chunks = await retrieve(row["query"])
             stems = _unique_stems(chunks)
             relevant = set(row["relevant_doc_ids"])
+            if row.get("expected_clause_ids"):
+                expected = set(row["expected_clause_ids"])
+                found = list(dict.fromkeys(c.clause_id for c in chunks[:5] if c.clause_id))
+                missing = sorted(expected - set(found))
+                clause_hits += len(expected) - len(missing)
+                clause_total += len(expected)
+                clause_samples.append(
+                    {
+                        "id": row["id"],
+                        "query": row["query"],
+                        "expected_clause_ids": sorted(expected),
+                        "retrieved_clause_ids": found,
+                        "missing_clause_ids": missing,
+                    }
+                )
             precs1.append(precision_at_k(relevant, stems, 1))
             recalls3.append(recall_at_k(relevant, stems, 3))
             hits1.append(hit_at_k(relevant, stems, 1))
@@ -196,6 +216,8 @@ async def eval_retrieval() -> dict:
         return {
             "backend": name,
             "n": len(rows),
+            "clause_recall_at_5": clause_hits / clause_total if clause_total else None,
+            "clause_samples": clause_samples,
             "precision_at_1": _summarize_scores(precs1),
             "recall_at_3": _summarize_scores(recalls3),
             "hit_at_1": _summarize_scores(hits1),
@@ -248,6 +270,9 @@ async def eval_retrieval() -> dict:
         )
     return {
         "n": len(rows),
+        "dataset": str(dataset),
+        "knowledge_dir": knowledge_dir,
+        "excluded_unsupported": len(source_rows) - len(rows),
         "dense_backend": vector_label,
         "local_embedding_configured": settings.local_embedding_configured,
         "cross_encoder_configured": settings.cross_encoder_configured,
@@ -569,7 +594,13 @@ def main() -> None:
         default="all",
     )
     parser.add_argument("--llm", action="store_true")
+    parser.add_argument("--knowledge-dir", help="Knowledge directory for a retrieval evaluation")
+    parser.add_argument("--dataset", type=Path, help="JSONL dataset for a retrieval evaluation")
     args = parser.parse_args()
+    if (args.knowledge_dir or args.dataset) and args.task != "retrieval":
+        parser.error("--knowledge-dir and --dataset require --task retrieval")
+    if bool(args.knowledge_dir) != bool(args.dataset):
+        parser.error("Supply --knowledge-dir and --dataset together")
 
     async def _go() -> dict:
         if args.task == "all":
@@ -586,7 +617,12 @@ def main() -> None:
             result["resume_bullets"] = _resume_bullets(result)
             return result
         if args.task == "retrieval":
-            return {"retrieval": await eval_retrieval()}
+            return {
+                "retrieval": await eval_retrieval(
+                    knowledge_dir=args.knowledge_dir or "knowledge",
+                    dataset=args.dataset or RAG_PATH,
+                )
+            }
         if args.task == "generation":
             return {"generation": await eval_generation()}
         return {"e2e": await eval_e2e()}

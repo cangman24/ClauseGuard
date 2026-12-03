@@ -16,7 +16,7 @@ describe("answer presentation", () => {
         content: "根据退货规则，质量问题可以申请售后。",
         strategy: "multi",
         latencyMs: 4200,
-        citations: [{ chunk_id: "chunk-1", document_id: "policy-1", title: "退货规则", section: null }],
+        citations: [{ chunk_id: "chunk-1", document_id: "policy-1", title: "退货规则", section: null, clause_id: "TRN-001", policy_version: "2026-12-v1" }],
       }],
     };
     const html = renderToStaticMarkup(
@@ -24,6 +24,8 @@ describe("answer presentation", () => {
     );
     expect(html).toContain("质量问题可以申请售后");
     expect(html).toContain("退货规则");
+    expect(html).toContain("2026-12-v1");
+    expect(html).toContain("TRN-001");
     expect(html).not.toContain("多跳检索");
     expect(html).not.toContain("4.2 秒");
   });

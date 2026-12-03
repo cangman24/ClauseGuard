@@ -24,6 +24,7 @@ from app.retrieval.vector import VectorRetriever
 from app.services.chat_service import ChatService
 from app.services.seed import seed_demo_data
 from app.tools.factory import build_tool_registry
+from app.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -111,8 +112,10 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         else InMemoryRateLimiter(limit=settings.rate_limit_per_minute)
     )
     retriever, reranker, store = await build_retrieval(settings, redis)
-    registry = build_tool_registry(retriever)
-    if settings.mcp_enabled:
+    registry = (
+        ToolRegistry() if settings.assistant_domain == "travel" else build_tool_registry(retriever)
+    )
+    if settings.mcp_enabled and settings.assistant_domain != "travel":
         specs = list(LOCAL_CATALOG)
         if settings.mcp_remote_url:
             specs.append(

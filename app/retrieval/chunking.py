@@ -11,6 +11,9 @@ from app.retrieval.cleaning import normalize_text
 from app.schemas.retrieval import RetrievedChunk
 
 _HEADING = re.compile(r"^#{1,3}\s+(.*)$")
+CLAUSE_HEADING = re.compile(r"^([A-Z]{3}-\d{3})\s+")
+_POLICY_VERSION = re.compile(r"^政策版本[：:]\s*([^\s。]+)", re.MULTILINE)
+_DOCUMENT_TITLE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 MAX_CHUNK_CHARS = 500
 OVERLAP_CHARS = 60
 
@@ -41,15 +44,36 @@ def chunk_markdown(
 ) -> list[RetrievedChunk]:
     sections = _split_sections(text)
     chunks: list[RetrievedChunk] = []
+    clause_sections = [s for s in sections if CLAUSE_HEADING.match(s[0])]
+    if clause_sections:
+        sections = clause_sections
+        version_match = _POLICY_VERSION.search(text)
+        if version_match:
+            policy_version = version_match[1]
+        title_match = _DOCUMENT_TITLE.search(text)
+        if title_match:
+            title = title_match[1].strip()
+    seen_clauses: set[str] = set()
     chunk_index = 0
     for section_title, body in sections:
-        for piece in _window(body, MAX_CHUNK_CHARS, OVERLAP_CHARS):
+        clause_match = CLAUSE_HEADING.match(section_title)
+        clause_id = clause_match[1] if clause_match else None
+        if clause_id:
+            if clause_id in seen_clauses:
+                raise ValueError(f"Duplicate clause ID: {clause_id}")
+            seen_clauses.add(clause_id)
+        for part_index, piece in enumerate(_window(body, MAX_CHUNK_CHARS, OVERLAP_CHARS)):
             content = normalize_text(piece, join_hard_breaks=True)
             if not content:
                 continue
             chunks.append(
                 RetrievedChunk(
-                    chunk_id=stable_chunk_id(document_id, chunk_index),
+                    chunk_id=(
+                        f"{document_id}_{clause_id}_{policy_version}_{part_index:02d}"
+                        if clause_id
+                        else stable_chunk_id(document_id, chunk_index)
+                    ),
+                    clause_id=clause_id,
                     document_id=document_id,
                     title=title,
                     content=content,

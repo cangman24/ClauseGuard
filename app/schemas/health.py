@@ -23,6 +23,7 @@ class ReadinessResponse(BaseModel):
 class CapabilitiesResponse(BaseModel):
     """Resolved runtime backends and whether the process is degraded."""
 
+    assistant_domain: str = "ecommerce"
     database: str
     cache: str
     vector_store: str

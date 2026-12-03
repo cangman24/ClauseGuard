@@ -11,6 +11,7 @@ class AppEnv(str, Enum):
 
 class IntentLabel(str, Enum):
     GREETING = "greeting"
+    BUSINESS_ACTION = "business_action"
     CHITCHAT = "chitchat"
     FAQ_POLICY = "faq_policy"
     ORDER_INQUIRY = "order_inquiry"

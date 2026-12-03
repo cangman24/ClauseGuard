@@ -36,7 +36,7 @@ async def retrieval_node(
         chunks = await self_rag.retrieve(query, top_k=top_k)
         rewritten = [query]
     else:
-        suggestions = await rewriter.rewrite(query)
+        suggestions = [] if settings.assistant_domain == "travel" else await rewriter.rewrite(query)
         rewritten = list(dict.fromkeys([query, *suggestions]))[:2]
         by_id: dict[str, RetrievedChunk] = {}
         for search_query in rewritten:

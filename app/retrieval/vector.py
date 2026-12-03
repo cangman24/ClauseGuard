@@ -104,6 +104,7 @@ class QdrantVectorStore:
                     "section": record.chunk.section,
                     "chunk_index": record.chunk.chunk_index,
                     "policy_version": record.chunk.policy_version,
+                    "clause_id": record.chunk.clause_id,
                     "source": record.chunk.metadata.get("source", "knowledge"),
                 },
             )
@@ -143,6 +144,7 @@ class QdrantVectorStore:
                     rank=rank,
                     source="vector",
                     section=payload.get("section"),
+                    clause_id=payload.get("clause_id"),
                     chunk_index=int(payload.get("chunk_index") or 0),
                     policy_version=str(payload.get("policy_version") or "v1"),
                     metadata={"source": str(payload.get("source", "qdrant"))},

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "testing", "production"] = "development"
     app_name: str = "clauseguard"
+    assistant_domain: Literal["ecommerce", "travel"] = "ecommerce"
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
 
