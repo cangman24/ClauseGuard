@@ -65,7 +65,8 @@ class AppContainer:
 async def build_infrastructure(settings: Settings):
     """Create the database session factory and optional Redis connection."""
     engine = create_engine(settings)
-    await init_schema(engine)
+    if settings.use_sqlite or settings.app_env != "production":
+        await init_schema(engine)
     session_factory = create_session_factory(engine)
     redis = await connect_redis(settings)
     return engine, session_factory, redis

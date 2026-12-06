@@ -54,6 +54,8 @@ services:
       CROSS_ENCODER_ENABLED: ${CROSS_ENCODER_ENABLED:-true}
       UNSTRUCTURED_ENABLED: ${UNSTRUCTURED_ENABLED:-false}
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -73,6 +75,8 @@ services:
         INSTALL_RERANK: "true"
     environment: *api-environment
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -95,6 +99,14 @@ services:
       api-1:
         condition: service_healthy
       api-2:
+        condition: service_healthy
+
+  migrate:
+    build: .
+    environment: *api-environment
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
         condition: service_healthy
 
 volumes:

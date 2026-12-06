@@ -24,6 +24,8 @@ RUN useradd --create-home --uid 1000 appuser
 WORKDIR /app
 
 COPY pyproject.toml README.md /app/
+COPY alembic.ini /app/
+COPY alembic /app/alembic
 COPY app /app/app
 COPY knowledge /app/knowledge
 COPY data/policies /app/policies

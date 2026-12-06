@@ -72,3 +72,26 @@ jobs:
           name: travel-evaluation
           path: eval/reports/travel_ci.json
           if-no-files-found: ignore
+
+  postgres-confirmation:
+    name: PostgreSQL two-worker confirmation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Verify PostgreSQL with two HTTP workers
+        run: python -m scripts.verify_postgres
+      - name: Save verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-confirmation
+          path: |
+            scratch/postgres-verification.xml
+            scratch/postgres-verification.json
+          if-no-files-found: ignore

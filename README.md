@@ -124,3 +124,17 @@ uv run --no-sync python -m eval.runner --profile travel --task all
 差旅范围规则为有限的 `travel_rules_v2`，识别部分明确境外地点和客户宴请表达，同时处理紧邻地点的否定更正；不保证识别所有地名或复杂否定。生成前拒绝空证据、无条款元信息、混合版本及只有范围说明的证据。模型回答必须绑定本次检索的条款和版本，校验只查看实际引用证据。这是结构约束与模型核验，不能证明回答语义一定正确。
 
 上一轮 30 条冻结样本已经查看并用于修复，当前请用 `--split observed` 作为回归验证；原 `holdout` 参数仅保留首次报告复现能力，不能再次当作未见样本。
+
+## PostgreSQL 双实例确认验证
+
+本机 Docker 正常运行，并已安装项目开发依赖后，在仓库根目录运行：
+
+```powershell
+.venv/Scripts/python.exe -m scripts.verify_postgres
+```
+
+命令创建独立的 PostgreSQL 16 容器、随机数据库密码和本机端口，执行迁移升降级，然后启动两个独立的生产模式 HTTP 后端。验证跨实例与重启确认、五轮每轮八请求并发去重、用户/会话隔离、过期、取消、草稿变化，以及审计写入失败时的全事务回滚与重试。结束后自动清理专用容器和临时数据库，不修改本机 `.env` 或 SQLite 演示数据。
+
+结果位于 `scratch/postgres-verification.xml` 与 `.json`，CI 的 PostgreSQL 作业也保存这两份附件。默认 pytest 不启动 Docker，这组集成测试通过该命令单独执行。结果仅覆盖本机双后端与共享 PostgreSQL，不包含数据库高可用、断电恢复或生产压力测试。
+
+生产 PostgreSQL 启动不再自动建表，先用显式 `DATABASE_URL` 执行 `alembic upgrade head`。单机与多实例 Compose 已配置迁移服务，后端等待迁移成功后启动；SQLite 本机演示继续自动初始化。
