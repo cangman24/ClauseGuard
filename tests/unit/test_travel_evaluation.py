@@ -94,3 +94,24 @@ def test_cli_preserves_report_but_exits_on_failed_automated_checks(monkeypatch, 
     with pytest.raises(SystemExit, match="1"):
         runner.main()
     assert json.loads(output.read_text())["automated_checks_passed"] is False
+
+
+def test_cli_handles_non_unicode_console_without_corrupting_saved_report(monkeypatch, tmp_path):
+    import io
+
+    from eval import runner
+
+    async def unicode_run(**kwargs):
+        return {"automated_checks_passed": True, "answer": "差旅回答"}
+
+    output = tmp_path / "unicode.json"
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding="ascii")
+    monkeypatch.setattr("eval.travel.run", unicode_run)
+    monkeypatch.setattr(runner, "REPORT_DIR", tmp_path)
+    monkeypatch.setattr("sys.argv", ["eval.runner", "--profile", "travel", "--output", str(output)])
+    monkeypatch.setattr("sys.stdout", stream)
+    runner.main()
+    stream.flush()
+    assert b"\\u5dee" in buffer.getvalue()
+    assert json.loads(output.read_text(encoding="utf-8"))["answer"] == "差旅回答"

@@ -653,7 +653,10 @@ def main() -> None:
     text = json.dumps(report, ensure_ascii=False, indent=2)
     path.write_text(text, encoding="utf-8")
     latest.write_text(text, encoding="utf-8")
-    print(text)
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        print(json.dumps(report, ensure_ascii=True, indent=2))
     print(f"\nWrote {path}")
     if report.get("automated_checks_passed") is False:
         raise SystemExit(1)

@@ -7,7 +7,7 @@ import logging
 import re
 import time
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.agents.state import AgentState
 from app.agents.travel_amounts import quote_accommodation
@@ -43,6 +43,29 @@ def _citations_for(chunks: list[RetrievedChunk], ids: set[str]) -> list[Citation
         for chunk in chunks
         if chunk.chunk_id in ids
     ]
+
+
+def _answer_citations(state: AgentState, citation_ids: set[str]) -> list[Citation]:
+    citations = {
+        c.chunk_id: c for c in _citations_for(state.get("retrieved_chunks") or [], citation_ids)
+    }
+    for tool in state.get("tool_results") or []:
+        if tool.name != "search_knowledge" or not tool.success:
+            continue
+        for item in tool.output.get("chunks") or []:
+            chunk_id = item.get("chunk_id") if isinstance(item, dict) else None
+            if (
+                not isinstance(chunk_id, str)
+                or chunk_id not in citation_ids
+                or chunk_id in citations
+            ):
+                continue
+            try:
+                citations[chunk_id] = Citation.model_validate(item)
+            except ValidationError:
+                # Older tool results can contain only a title and excerpt.
+                continue
+    return list(citations.values())
 
 
 async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
@@ -139,18 +162,7 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
     strategy = state.get("strategy") or RetrievalStrategy.DIRECT
     if isinstance(llm, OfflineLLMProvider):
         answer, citation_ids = _offline_answer(state)
-        citations = [
-            Citation(
-                document_id=chunk.document_id,
-                title=chunk.title,
-                chunk_id=chunk.chunk_id,
-                section=chunk.section,
-                clause_id=chunk.clause_id,
-                policy_version=chunk.policy_version if chunk.clause_id else None,
-            )
-            for chunk in chunks
-            if chunk.chunk_id in citation_ids
-        ]
+        citations = _answer_citations(state, citation_ids)
         return {
             "final_answer": answer,
             "citations": citations,
@@ -197,18 +209,7 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
             )
         usage = TokenUsage()
         origin = "generation_fallback"
-    citations = [
-        Citation(
-            document_id=chunk.document_id,
-            title=chunk.title,
-            chunk_id=chunk.chunk_id,
-            section=chunk.section,
-            clause_id=chunk.clause_id,
-            policy_version=chunk.policy_version if chunk.clause_id else None,
-        )
-        for chunk in chunks
-        if chunk.chunk_id in set(payload.citation_chunk_ids)
-    ]
+    citations = _answer_citations(state, set(payload.citation_chunk_ids))
     latency = state.get("latency") or LatencyBreakdown()
     latency.llm_ms = (time.perf_counter() - started) * 1000
     prev_usage = state.get("token_usage") or TokenUsage()
@@ -309,9 +310,10 @@ def _offline_answer(state: AgentState, *, model_configured: bool = False) -> tup
                 item = found[0]
                 title = str(item.get("title") or "相关政策")
                 excerpt = str(item.get("content") or "").strip()[:260]
+                chunk_id = item.get("chunk_id")
                 return (
                     f"{reason}。找到《{title}》中的资料节选，请核对原文：\n\n> {excerpt}",
-                    set(),
+                    {chunk_id} if isinstance(chunk_id, str) else set(),
                 )
 
     chunks = state.get("retrieved_chunks") or []

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from app.agents.nodes.generate import AnswerPayload, _extractive_fallback, _offline_answer
+from app.agents.nodes.generate import (
+    AnswerPayload,
+    _answer_citations,
+    _extractive_fallback,
+    _offline_answer,
+)
 from app.agents.state import AgentState
 from app.core.enums import RetrievalStrategy
 from app.core.exceptions import LLMOutputError, LLMProviderError
@@ -12,7 +17,7 @@ from app.prompts.faithfulness import SELF_CORRECT_SYSTEM, SELF_CORRECT_USER
 from app.providers.base import LLMProvider
 from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
-from app.schemas.retrieval import Citation, RetrievedChunk
+from app.schemas.retrieval import RetrievedChunk
 
 
 async def self_correct_answer(
@@ -119,18 +124,7 @@ async def faithfulness_node(
     if result.rationale == "checker_unavailable":
         extra["answer_origin"] = "validation_fallback"
         fallback_answer, citation_ids = _offline_answer(state, model_configured=True)
-        citations = [
-            Citation(
-                document_id=chunk.document_id,
-                title=chunk.title,
-                chunk_id=chunk.chunk_id,
-                section=chunk.section,
-                clause_id=chunk.clause_id,
-                policy_version=chunk.policy_version if chunk.clause_id else None,
-            )
-            for chunk in chunks
-            if chunk.chunk_id in citation_ids
-        ]
+        citations = _answer_citations(state, citation_ids)
         return {
             "final_answer": fallback_answer,
             "citations": citations,
