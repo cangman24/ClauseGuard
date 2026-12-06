@@ -9,6 +9,7 @@ from app.agents.nodes.generate import (
     _offline_answer,
 )
 from app.agents.state import AgentState
+from app.agents.travel_safety import evidence_refusal, policy_evidence_issue
 from app.core.enums import RetrievalStrategy
 from app.core.exceptions import LLMOutputError, LLMProviderError
 from app.guardrails.hallucination import FaithfulnessChecker, FaithfulnessResult
@@ -97,6 +98,22 @@ async def faithfulness_node(
         return {}
     chunks = state.get("retrieved_chunks") or []
     tools = state.get("tool_results") or []
+    if state.get("assistant_domain") == "travel" and state.get("strategy") in {
+        RetrievalStrategy.SINGLE,
+        RetrievalStrategy.MULTI,
+    }:
+        if issue := policy_evidence_issue(chunks):
+            return evidence_refusal(issue)
+        citations = state.get("citations") or []
+        by_id = {c.chunk_id: c for c in chunks}
+        if not citations or any(
+            c.chunk_id not in by_id
+            or c.clause_id != by_id[c.chunk_id].clause_id
+            or c.policy_version != by_id[c.chunk_id].policy_version
+            for c in citations
+        ):
+            return evidence_refusal("missing_or_invalid_citation")
+        chunks = [by_id[c.chunk_id] for c in citations]
     if isinstance(llm, OfflineLLMProvider) or state.get("strategy") == RetrievalStrategy.DIRECT:
         return {}
     if state.get("strategy") in {RetrievalStrategy.SINGLE, RetrievalStrategy.MULTI} and not chunks:

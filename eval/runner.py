@@ -630,7 +630,9 @@ def main() -> None:
         default="all",
     )
     parser.add_argument("--profile", choices=["ecommerce", "travel"], default="ecommerce")
-    parser.add_argument("--split", choices=["development", "holdout"], default="development")
+    parser.add_argument(
+        "--split", choices=["development", "holdout", "observed"], default="development"
+    )
     parser.add_argument("--output", type=Path, help="Optional report path")
     parser.add_argument("--llm", action="store_true")
     parser.add_argument("--knowledge-dir", help="Knowledge directory for a retrieval evaluation")
@@ -642,7 +644,9 @@ def main() -> None:
         and args.task != "retrieval"
     ):
         parser.error("--knowledge-dir and --dataset require --task retrieval")
-    if args.split == "holdout" and (args.profile != "travel" or args.dataset or args.knowledge_dir):
+    if args.split in {"holdout", "observed"} and (
+        args.profile != "travel" or args.dataset or args.knowledge_dir
+    ):
         parser.error("--split holdout requires travel profile and its frozen data/policies")
     if bool(args.knowledge_dir) != bool(args.dataset):
         parser.error("Supply --knowledge-dir and --dataset together")
@@ -654,7 +658,8 @@ def main() -> None:
             return await run(
                 task=args.task,
                 llm=args.llm,
-                dataset=args.dataset or (HOLDOUT if args.split == "holdout" else DATASET),
+                dataset=args.dataset
+                or (HOLDOUT if args.split in {"holdout", "observed"} else DATASET),
                 split=args.split if not args.dataset else "custom",
                 knowledge_dir=Path(args.knowledge_dir) if args.knowledge_dir else POLICIES,
             )

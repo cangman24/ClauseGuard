@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, ValidationError
 from app.agents.state import AgentState
 from app.agents.travel_amounts import quote_accommodation
 from app.agents.travel_guidance import clarification_reply, seat_policy_reply
+from app.agents.travel_safety import evidence_refusal, out_of_scope_reason, policy_evidence_issue
 from app.core.enums import RetrievalStrategy
 from app.core.exceptions import LLMOutputError, LLMProviderError
 from app.prompts.answer import ANSWER_SYSTEM, ANSWER_USER, TRAVEL_ANSWER_SYSTEM
@@ -72,6 +73,14 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
     started = time.perf_counter()
     chunks = state.get("retrieved_chunks") or []
     missing = state.get("travel_missing_fields") or []
+    if state.get("assistant_domain") == "travel" and state.get("strategy") in {
+        RetrievalStrategy.SINGLE,
+        RetrievalStrategy.MULTI,
+    }:
+        if out_of_scope_reason(state.get("travel_policy_query") or state["user_query"]):
+            return await refuse_node(state)
+        if not missing and (issue := policy_evidence_issue(chunks)):
+            return evidence_refusal(issue)
     if missing:
         reply = clarification_reply(
             state.get("travel_policy_query") or state["user_query"],

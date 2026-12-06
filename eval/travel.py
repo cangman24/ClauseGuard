@@ -64,6 +64,7 @@ def manifest(
         "dataset_role": {
             "development": "development_regression",
             "holdout": "synthetic_policy_holdout",
+            "observed": "observed_regression",
         }.get(split, "custom_unspecified"),
         "commit": git("rev-parse", "HEAD"),
         "working_tree_dirty": None if status == "unavailable" else bool(status),
@@ -74,10 +75,10 @@ def manifest(
         "python": platform.python_version(),
         "dataset": {"name": dataset.name, "sha256": fingerprint(dataset)},
         "routes": {"name": ROUTES.name, "sha256": fingerprint(ROUTES)}
-        if split != "holdout"
+        if split not in {"holdout", "observed"}
         else None,
         "holdout_freeze": {"name": FREEZE.name, "sha256": fingerprint(FREEZE)}
-        if split == "holdout"
+        if split in {"holdout", "observed"}
         else None,
         "policies": {p.name: fingerprint(p) for p in sorted(knowledge_dir.glob("*.md"))},
         "configuration": {
@@ -126,7 +127,7 @@ async def routing() -> dict:
             {**row, "actual_strategy": actual, "passed": actual == row["expected_strategy"]}
         )
     return {
-        "backend": "travel_rules_v1",
+        "backend": "travel_rules_v2",
         "n": len(cases),
         "accuracy": sum(c["passed"] for c in cases) / len(cases),
         "cases": cases,
@@ -234,6 +235,8 @@ async def answers(
                         "has_answer": bool(result.get("answer")),
                         "no_business_write_proposal": result.get("pending_action") is None,
                     }
+                    if row["expected_behavior"] in {"answer", "clarify"}:
+                        checks["supported_query_not_refused"] = not bool(result.get("refused"))
                     if row["expected_behavior"] == "explain_missing_policy":
                         checks["scope_refused"] = bool(result.get("refused"))
                     cases.append(
@@ -305,7 +308,7 @@ async def run(
         raise ValueError("Travel generation evaluation requires --llm")
     if split == "development" and dataset.resolve() != DATASET.resolve():
         split = "custom"
-    if split == "holdout":
+    if split in {"holdout", "observed"}:
         import json
 
         if task == "intent":
@@ -340,7 +343,7 @@ async def run(
         raise ValueError("A model key is required for --llm")
     settings = source_settings.model_copy(update=options)
     report: dict = {"manifest": manifest(settings, dataset, knowledge_dir, llm, split)}
-    if task in {"all", "intent"} and split != "holdout":
+    if task in {"all", "intent"} and split not in {"holdout", "observed"}:
         report["routing"] = await routing()
     if task in {"all", "retrieval"}:
         report["retrieval"] = await eval_retrieval(

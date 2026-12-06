@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
+from app.agents.travel_safety import out_of_scope_reason
 from app.schemas.chat import ChatMessage
 
 CLARIFICATION_PREFIX = "为核对这笔差旅，请补充"
@@ -112,6 +113,8 @@ def clarification_topic(query: str) -> str | None:
 
 def continue_policy_query(query: str, history: list[ChatMessage]) -> str:
     """Continue explicit clarification replies while keeping new requests separate."""
+    if out_of_scope_reason(query):
+        return query
     if not history or not history[-1].content.startswith(CLARIFICATION_PREFIX):
         return query
     requested = history[-1].content

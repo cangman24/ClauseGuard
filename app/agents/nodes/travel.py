@@ -8,6 +8,7 @@ from app.agents.travel_policy import (
     continue_policy_query,
     missing_travel_fields,
 )
+from app.agents.travel_safety import out_of_scope_reason
 from app.config.settings import Settings
 from app.core.enums import IntentLabel, QueryComplexity, RetrievalStrategy
 from app.core.exceptions import InvalidRequestError
@@ -23,10 +24,7 @@ def travel_strategy(query: str) -> RetrievalStrategy:
     text = query.strip().lower()
     if re.fullmatch(r"(你好|您好|hi|hello|谢谢|再见)[!！。.\s]*", text):
         return RetrievalStrategy.DIRECT
-    if any(
-        cue in text
-        for cue in ("海外", "境外", "日本", "日元", "签证", "招待", "旅游", "医疗", "看病", "挂号")
-    ):
+    if out_of_scope_reason(text):
         return RetrievalStrategy.REFUSE
     explicit_action = any(cue in text for cue in ("帮我提交", "帮我保存", "帮我撤回", "帮我取消"))
     status_query = bool(re.search(r"(查询|查一下|查看|查查).*(报销|申请).*(状态|进度)", text))
@@ -125,8 +123,8 @@ async def travel_intent_node(state: AgentState) -> dict:
         "intent": IntentResult(
             label=label,
             confidence=1.0,
-            rationale="travel_rules_v1",
-            prompt_version="travel_rules_v1",
+            rationale="travel_rules_v2",
+            prompt_version="travel_rules_v2",
         ),
     }
 
@@ -151,7 +149,7 @@ async def travel_router_node(state: AgentState) -> dict:
             strategy=strategy,
             complexity=complexity,
             confidence=1.0,
-            rationale="travel_rules_v1",
+            rationale="travel_rules_v2",
         ),
     }
 
