@@ -1,0 +1,19 @@
+{
+  "dataset": "travel_holdout.jsonl",
+  "sha256": "e1bb463de52379c0e88b261271806a0c55ea51f8525ad73b291f01f501a9074f",
+  "frozen_before_source_changes": true,
+  "baseline_commit": "042079f2d3ef88331f733c5e0066010e155768bd",
+  "policy_sha256": {
+    "travel_accommodation.md": "5dff228f5bf266ce335981f4663bbbe34daf8d5351cbc950dda76df1d31f23ef",
+    "travel_deadlines.md": "3841eae41472dd298a5696f5daee48f3b2074ae2be34e480d6d73161a078206d",
+    "travel_exceptions.md": "5c16eaedbab30d7e390ccd1155dcd8eb3d748bb8d07183181ac265350c1424f0",
+    "travel_invoices.md": "0042cbd2b05e2b423d3f77f826da9fbca264925db4bb6321db9762239ba215e8",
+    "travel_transport.md": "d580f1a54796137b68d0594a4bc65637a7de0d7230a46b825fcee63e8141c550"
+  },
+  "n": 30,
+  "answerable_n": 24,
+  "unsupported_n": 6,
+  "role": "synthetic_policy_holdout",
+  "independence": "Authored from policies by the same assistant, before retrieval changes; not external human data.",
+  "protocol": "Freeze labels and policies. Tune only development cases. Evaluate this set after the implementation is fixed. Report every failure; after inspection treat this set as observed regression data."
+}

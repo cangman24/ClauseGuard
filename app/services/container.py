@@ -92,6 +92,9 @@ async def build_retrieval(settings: Settings, redis):
         bm25,
         VectorRetriever(store, embedder),
         rrf_k=settings.rrf_k,
+        use_dense=not (
+            settings.assistant_domain == "travel" and getattr(embedder, "backend", "") == "hash"
+        ),
         cache=cache,
         threshold_route=threshold_route,
     )

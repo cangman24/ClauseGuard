@@ -317,7 +317,11 @@ def _offline_answer(state: AgentState, *, model_configured: bool = False) -> tup
                 )
 
     chunks = state.get("retrieved_chunks") or []
-    if chunks and state.get("assistant_domain") == "travel" and strategy == RetrievalStrategy.MULTI:
+    if (
+        chunks
+        and state.get("assistant_domain") == "travel"
+        and strategy in {RetrievalStrategy.SINGLE, RetrievalStrategy.MULTI}
+    ):
         excerpts = []
         for chunk in chunks[:6]:
             content = chunk.content.strip()

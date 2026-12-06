@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import re
 import time
 
 from app.agents.state import AgentState
 from app.config.settings import Settings
 from app.core.enums import RetrievalStrategy
-from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.hybrid import HybridRetriever, normalize_travel_query
 from app.retrieval.query_rewrite import QueryRewriter
 from app.retrieval.reranker import DocumentReranker
 from app.retrieval.self_rag import SelfRAGLoop
@@ -29,13 +28,15 @@ async def retrieval_node(
     query = state.get("travel_policy_query") or state["user_query"]
     if settings.assistant_domain == "travel":
         # The policy uses 退改签 for both refunding and changing a ticket.
-        query = re.sub(r"退改签|退票|改签", "退改签", query)
+        query = normalize_travel_query(query)
     strategy = state.get("strategy")
     top_k = (
         settings.retrieval_top_k_complex
         if strategy == RetrievalStrategy.MULTI
         else settings.retrieval_top_k_simple
     )
+    if settings.assistant_domain == "travel":
+        top_k = max(top_k, settings.retrieval_top_k_complex)
     if strategy == RetrievalStrategy.MULTI and not state.get("travel_missing_fields"):
         chunks = await self_rag.retrieve(query, top_k=top_k)
         rewritten = [query]

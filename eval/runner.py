@@ -187,7 +187,7 @@ async def eval_retrieval(
     if not rows:
         raise ValueError("Retrieval evaluation requires at least one answerable case")
 
-    async def _run(name: str, retrieve) -> dict:
+    async def _run(name: str, retrieve, *, budget: int = 5) -> dict:
         precs1, recalls3, hits1, hits3, mrrs = [], [], [], [], []
         clause_hits, clause_total = 0, 0
         clause_samples = []
@@ -197,7 +197,7 @@ async def eval_retrieval(
             relevant = set(row["relevant_doc_ids"])
             if row.get("expected_clause_ids"):
                 expected = set(row["expected_clause_ids"])
-                found = list(dict.fromkeys(c.clause_id for c in chunks[:5] if c.clause_id))
+                found = list(dict.fromkeys(c.clause_id for c in chunks[:budget] if c.clause_id))
                 missing = sorted(expected - set(found))
                 clause_hits += len(expected) - len(missing)
                 clause_total += len(expected)
@@ -218,7 +218,7 @@ async def eval_retrieval(
         return {
             "backend": name,
             "n": len(rows),
-            "clause_recall_at_5": clause_hits / clause_total if clause_total else None,
+            f"clause_recall_at_{budget}": clause_hits / clause_total if clause_total else None,
             "clause_samples": clause_samples,
             "precision_at_1": _summarize_scores(precs1),
             "recall_at_3": _summarize_scores(recalls3),
@@ -270,6 +270,30 @@ async def eval_retrieval(
             f"{rerank_hint}. "
             "Lexical fallback is CI-only, not a Cross-Encoder."
         )
+    policy_evidence = []
+    if settings.assistant_domain == "travel":
+        from app.retrieval.hybrid import normalize_travel_query
+
+        evidence_reranker = DocumentReranker(ce_provider)
+        for label, use_dense, expand_terms in (
+            ("legacy_fusion_and_references", True, False),
+            ("semantic_dense_only", dense_backend != "hash", False),
+            ("policy_vocabulary_expansion", dense_backend != "hash", True),
+        ):
+            policy_retriever = HybridRetriever(
+                bm25, vector, rrf_k=settings.rrf_k, use_dense=use_dense
+            )
+
+            async def retrieve_evidence(
+                query: str, policy_retriever=policy_retriever, expand_terms=expand_terms
+            ):
+                query = normalize_travel_query(query, expand_terms=expand_terms)
+                candidates = await policy_retriever.retrieve(query, top_k=8)
+                selected = await evidence_reranker.rerank(query, candidates, top_n=5)
+                return policy_retriever.expand_clause_references(selected, limit=6)
+
+            policy_evidence.append(await _run(label, retrieve_evidence, budget=6))
+
     return {
         "n": len(rows),
         "dataset": str(dataset),
@@ -282,6 +306,16 @@ async def eval_retrieval(
         "cross_encoder_model": settings.cross_encoder_model,
         "note": note,
         "systems": systems,
+        "policy_evidence": policy_evidence,
+        "policy_evidence_protocol": {
+            "candidate_budget": 8,
+            "rerank_budget": 5,
+            "evidence_budget": 6,
+            "hops": 1,
+            "note": "Matched-budget retrieval ablation; not the adaptive multi-hop chat pipeline.",
+        }
+        if policy_evidence
+        else None,
     }
 
 
@@ -596,6 +630,7 @@ def main() -> None:
         default="all",
     )
     parser.add_argument("--profile", choices=["ecommerce", "travel"], default="ecommerce")
+    parser.add_argument("--split", choices=["development", "holdout"], default="development")
     parser.add_argument("--output", type=Path, help="Optional report path")
     parser.add_argument("--llm", action="store_true")
     parser.add_argument("--knowledge-dir", help="Knowledge directory for a retrieval evaluation")
@@ -607,17 +642,20 @@ def main() -> None:
         and args.task != "retrieval"
     ):
         parser.error("--knowledge-dir and --dataset require --task retrieval")
+    if args.split == "holdout" and (args.profile != "travel" or args.dataset or args.knowledge_dir):
+        parser.error("--split holdout requires travel profile and its frozen data/policies")
     if bool(args.knowledge_dir) != bool(args.dataset):
         parser.error("Supply --knowledge-dir and --dataset together")
 
     async def _go() -> dict:
         if args.profile == "travel":
-            from eval.travel import DATASET, POLICIES, run
+            from eval.travel import DATASET, HOLDOUT, POLICIES, run
 
             return await run(
                 task=args.task,
                 llm=args.llm,
-                dataset=args.dataset or DATASET,
+                dataset=args.dataset or (HOLDOUT if args.split == "holdout" else DATASET),
+                split=args.split if not args.dataset else "custom",
                 knowledge_dir=Path(args.knowledge_dir) if args.knowledge_dir else POLICIES,
             )
         if args.task == "all":
@@ -647,7 +685,7 @@ def main() -> None:
     report = asyncio.run(_go())
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = args.output or REPORT_DIR / f"{args.profile}_{args.task}_{stamp}.json"
+    path = args.output or REPORT_DIR / f"{args.profile}_{args.split}_{args.task}_{stamp}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     latest = REPORT_DIR / "latest.json"
     text = json.dumps(report, ensure_ascii=False, indent=2)

@@ -31,13 +31,17 @@ if not POLICIES.is_dir():
     POLICIES = ROOT / "policies/travel"
 DATASET = ROOT / "eval/dataset/travel_eval.jsonl"
 ROUTES = ROOT / "eval/dataset/travel_routes.jsonl"
+HOLDOUT = ROOT / "eval/dataset/travel_holdout.jsonl"
+FREEZE = ROOT / "eval/dataset/travel_holdout.freeze.json"
 
 
 def fingerprint(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def manifest(settings: Settings, dataset: Path, knowledge_dir: Path, llm: bool) -> dict:
+def manifest(
+    settings: Settings, dataset: Path, knowledge_dir: Path, llm: bool, split: str = "development"
+) -> dict:
     def git(*args: str) -> str:
         try:
             result = subprocess.run(
@@ -57,7 +61,10 @@ def manifest(settings: Settings, dataset: Path, knowledge_dir: Path, llm: bool) 
     return {
         "generated_at": datetime.now(UTC).isoformat(),
         "profile": "travel",
-        "dataset_role": "development_regression",
+        "dataset_role": {
+            "development": "development_regression",
+            "holdout": "synthetic_policy_holdout",
+        }.get(split, "custom_unspecified"),
         "commit": git("rev-parse", "HEAD"),
         "working_tree_dirty": None if status == "unavailable" else bool(status),
         "source_sha256": source.hexdigest(),
@@ -66,7 +73,12 @@ def manifest(settings: Settings, dataset: Path, knowledge_dir: Path, llm: bool) 
         else None,
         "python": platform.python_version(),
         "dataset": {"name": dataset.name, "sha256": fingerprint(dataset)},
-        "routes": {"name": ROUTES.name, "sha256": fingerprint(ROUTES)},
+        "routes": {"name": ROUTES.name, "sha256": fingerprint(ROUTES)}
+        if split != "holdout"
+        else None,
+        "holdout_freeze": {"name": FREEZE.name, "sha256": fingerprint(FREEZE)}
+        if split == "holdout"
+        else None,
         "policies": {p.name: fingerprint(p) for p in sorted(knowledge_dir.glob("*.md"))},
         "configuration": {
             name: getattr(settings, name)
@@ -93,7 +105,7 @@ def manifest(settings: Settings, dataset: Path, knowledge_dir: Path, llm: bool) 
             "min_json_tokens": settings.deepseek_min_json_tokens,
         },
         "limitations": [
-            "Development regression data has participated in implementation tuning.",
+            "Development data participated in tuning; holdout was authored by the same assistant from fictional policies, not independently collected.",
             "Answer requirements remain manual-review criteria.",
             "Rule and calculation outputs are reported separately from model outputs.",
             "Token values are the current application counter, not complete pipeline billing.",
@@ -280,12 +292,30 @@ async def answers(
 
 
 async def run(
-    *, task: str, llm: bool, dataset: Path = DATASET, knowledge_dir: Path = POLICIES
+    *,
+    task: str,
+    llm: bool,
+    dataset: Path = DATASET,
+    knowledge_dir: Path = POLICIES,
+    split: str = "development",
 ) -> dict:
     from eval.runner import eval_retrieval, load_jsonl
 
     if task == "generation" and not llm:
         raise ValueError("Travel generation evaluation requires --llm")
+    if split == "development" and dataset.resolve() != DATASET.resolve():
+        split = "custom"
+    if split == "holdout":
+        import json
+
+        if task == "intent":
+            raise ValueError("The policy holdout has no independent five-way routing labels")
+        freeze = json.loads(FREEZE.read_text(encoding="utf-8"))
+        if dataset.resolve() != HOLDOUT.resolve() or fingerprint(dataset) != freeze["sha256"]:
+            raise ValueError("Frozen holdout dataset has changed")
+        actual_policies = {p.name: fingerprint(p) for p in sorted(knowledge_dir.glob("*.md"))}
+        if actual_policies != freeze["policy_sha256"]:
+            raise ValueError("Policies no longer match the frozen holdout")
     source_settings = Settings()
     options = {
         "assistant_domain": "travel",
@@ -309,8 +339,8 @@ async def run(
     elif not source_settings.llm_configured:
         raise ValueError("A model key is required for --llm")
     settings = source_settings.model_copy(update=options)
-    report: dict = {"manifest": manifest(settings, dataset, knowledge_dir, llm)}
-    if task in {"all", "intent"}:
+    report: dict = {"manifest": manifest(settings, dataset, knowledge_dir, llm, split)}
+    if task in {"all", "intent"} and split != "holdout":
         report["routing"] = await routing()
     if task in {"all", "retrieval"}:
         report["retrieval"] = await eval_retrieval(

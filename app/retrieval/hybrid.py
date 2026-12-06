@@ -17,6 +17,20 @@ from app.schemas.retrieval import RetrievedChunk
 logger = logging.getLogger(__name__)
 
 
+def normalize_travel_query(query: str, *, expand_terms: bool = True) -> str:
+    query = re.sub(r"退改签|退票|改签", "退改签", query)
+    if not expand_terms:
+        return query
+    # Preserve the original request; add policy vocabulary only to the search text.
+    aliases = (
+        (r"发票", "票据"),
+        (r"丢了|丢失|遗失", "丢失 重新获取"),
+        (r"超期|超时|过期", "逾期 提交期限"),
+    )
+    additions = [term for pattern, term in aliases if re.search(pattern, query)]
+    return " ".join([query, *additions])
+
+
 class HybridRetriever:
     """BM25 + dense search, fused with RRF.
 
@@ -29,12 +43,14 @@ class HybridRetriever:
         vector: VectorRetriever,
         *,
         rrf_k: int,
+        use_dense: bool = True,
         cache: RetrievalCache | None = None,
         threshold_route: ThresholdRoute | None = None,
     ) -> None:
         self._bm25 = bm25
         self._vector = vector
         self._rrf_k = rrf_k
+        self.dense_enabled = use_dense
         self._cache = cache
         self._threshold_route = threshold_route
 
@@ -53,11 +69,12 @@ class HybridRetriever:
         except Exception as exc:  # BM25 is in-process; unexpected errors still isolated
             lexical_error = exc
             logger.exception("bm25_failed")
-        try:
-            dense = await self._vector.search(query, top_k=top_k)
-        except Exception as exc:
-            dense_error = exc
-            logger.exception("vector_search_failed")
+        if self.dense_enabled:
+            try:
+                dense = await self._vector.search(query, top_k=top_k)
+            except Exception as exc:
+                dense_error = exc
+                logger.exception("vector_search_failed")
         if not lexical and not dense:
             raise RetrievalError("both lexical and dense retrievers failed") from (
                 dense_error or lexical_error
