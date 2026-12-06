@@ -121,7 +121,7 @@ export function useChat() {
 
   const stop = useCallback(() => requestRef.current?.abort(), []);
 
-  const send = useCallback(async (raw: string, confirmActionId?: string) => {
+  const send = useCallback(async (raw: string, confirmActionId?: string, cancelActionId?: string) => {
     const text = raw.trim();
     if (!text || text.length > 4000 || busyRef.current) return false;
     const current = stateRef.current;
@@ -141,6 +141,7 @@ export function useChat() {
     dispatch({ type: "start", conversation, user, assistant });
 
     let answered = false;
+    let succeeded = false;
     try {
       await streamChat(
         {
@@ -148,6 +149,7 @@ export function useChat() {
           user_id: DEMO_USER_ID,
           ...(conversation.sessionId ? { session_id: conversation.sessionId } : {}),
           ...(confirmActionId ? { confirm_action_id: confirmActionId } : {}),
+          ...(cancelActionId ? { cancel_action_id: cancelActionId } : {}),
         },
         (event) => {
           if (event.event === "token") {
@@ -155,13 +157,14 @@ export function useChat() {
           }
           if (event.event === "answer") {
             answered = true;
+            succeeded = !event.data.error_code && !event.data.refused;
             dispatch({ type: "complete", conversationId: conversation.id, messageId: assistant.id, response: event.data });
           }
         },
         controller.signal,
       );
       if (!answered) throw new Error("连接已结束，但未收到最终回答。请重试。");
-      return true;
+      return succeeded;
     } catch (error) {
       const stopped = controller.signal.aborted;
       if (!answered) {

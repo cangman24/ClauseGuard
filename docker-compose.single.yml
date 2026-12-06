@@ -34,6 +34,13 @@ services:
       REDIS_URL: redis://redis:6379/0
       QDRANT_URL: ""
       APP_ENV: production
+      ASSISTANT_DOMAIN: travel
+      KNOWLEDGE_DIR: /app/policies/travel
+      QDRANT_COLLECTION: clauseguard_travel_v1
+      TRAVEL_API_USERS: "${TRAVEL_API_USERS:-{}}"
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_MIN_JSON_TOKENS: ${DEEPSEEK_MIN_JSON_TOKENS:-0}
       LOG_LEVEL: INFO
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       LOCAL_EMBEDDING_ENABLED: ${LOCAL_EMBEDDING_ENABLED:-true}

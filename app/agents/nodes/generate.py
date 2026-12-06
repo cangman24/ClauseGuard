@@ -10,6 +10,8 @@ import time
 from pydantic import BaseModel, Field
 
 from app.agents.state import AgentState
+from app.agents.travel_amounts import quote_accommodation
+from app.agents.travel_guidance import clarification_reply, seat_policy_reply
 from app.core.enums import RetrievalStrategy
 from app.core.exceptions import LLMOutputError, LLMProviderError
 from app.prompts.answer import ANSWER_SYSTEM, ANSWER_USER, TRAVEL_ANSWER_SYSTEM
@@ -17,7 +19,7 @@ from app.providers.base import LLMProvider
 from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
 from app.schemas.common import LatencyBreakdown, TokenUsage
-from app.schemas.retrieval import Citation
+from app.schemas.retrieval import Citation, RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
@@ -28,17 +30,47 @@ class AnswerPayload(BaseModel):
     refused: bool = False
 
 
+def _citations_for(chunks: list[RetrievedChunk], ids: set[str]) -> list[Citation]:
+    return [
+        Citation(
+            document_id=chunk.document_id,
+            title=chunk.title,
+            chunk_id=chunk.chunk_id,
+            section=chunk.section,
+            clause_id=chunk.clause_id,
+            policy_version=chunk.policy_version if chunk.clause_id else None,
+        )
+        for chunk in chunks
+        if chunk.chunk_id in ids
+    ]
+
+
 async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
     started = time.perf_counter()
+    chunks = state.get("retrieved_chunks") or []
+    missing = state.get("travel_missing_fields") or []
+    if missing:
+        reply = clarification_reply(
+            state.get("travel_policy_query") or state["user_query"],
+            missing,
+            state.get("travel_clarification_topic"),
+            chunks,
+        )
+        return {
+            "final_answer": reply.answer,
+            "citations": _citations_for(chunks, reply.chunk_ids),
+            "refused": False,
+            "extra": {"answer_origin": "policy_clarification", "policy_guidance": reply.audit},
+        }
     if (
         state.get("assistant_domain") == "travel"
         and state.get("strategy") == RetrievalStrategy.DIRECT
     ):
         return {
             "final_answer": "你好，我可以帮你查询差旅交通、住宿、票据和报销时限政策。",
+            "extra": {"answer_origin": "greeting_rule"},
             "citations": [],
         }
-    chunks = state.get("retrieved_chunks") or []
     tools = state.get("tool_results") or []
     if tools and all(not tool.success for tool in tools):
         return {
@@ -58,6 +90,47 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
             "refused": False,
             "latency": latency,
         }
+    if state.get("assistant_domain") == "travel" and state.get("strategy") in {
+        RetrievalStrategy.SINGLE,
+        RetrievalStrategy.MULTI,
+    }:
+        guidance = seat_policy_reply(
+            state.get("travel_policy_query") or state["user_query"], chunks
+        )
+        if guidance is not None:
+            return {
+                "final_answer": guidance.answer,
+                "citations": _citations_for(chunks, guidance.chunk_ids),
+                "refused": False,
+                "extra": {
+                    "answer_origin": "deterministic_policy_guidance",
+                    "policy_guidance": guidance.audit,
+                },
+            }
+        quote = quote_accommodation(state.get("travel_policy_query") or state["user_query"], chunks)
+        if quote is not None:
+            return {
+                "final_answer": quote.answer,
+                "citations": [
+                    Citation(
+                        document_id=chunk.document_id,
+                        title=chunk.title,
+                        chunk_id=chunk.chunk_id,
+                        section=chunk.section,
+                        clause_id=chunk.clause_id,
+                        policy_version=chunk.policy_version,
+                    )
+                    for chunk in chunks
+                    if chunk.chunk_id in quote.chunk_ids
+                ],
+                "refused": False,
+                "extra": {
+                    "answer_origin": "deterministic_calculation"
+                    if quote.calculated
+                    else "amount_clarification",
+                    "amount_calculation": quote.audit,
+                },
+            }
     evidence = (
         "\n\n".join(f"[{c.chunk_id}] {c.title}\n{c.content}" for c in chunks[:6]) or "(无检索结果)"
     )
@@ -78,7 +151,12 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
             for chunk in chunks
             if chunk.chunk_id in citation_ids
         ]
-        return {"final_answer": answer, "citations": citations, "refused": False}
+        return {
+            "final_answer": answer,
+            "citations": citations,
+            "refused": False,
+            "extra": {"answer_origin": "offline_extract"},
+        }
     messages = [
         {
             "role": "system",
@@ -89,7 +167,7 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
         {
             "role": "user",
             "content": ANSWER_USER.format(
-                query=state["user_query"],
+                query=state.get("travel_policy_query") or state["user_query"],
                 intent=intent.label.value if intent else "unknown",
                 strategy=strategy.value,
                 evidence=evidence,
@@ -97,6 +175,7 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
             ),
         },
     ]
+    origin = "model_generation"
     try:
         response = await llm.generate(
             messages,
@@ -108,11 +187,16 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
         usage = response.usage
     except (LLMProviderError, LLMOutputError) as exc:
         logger.warning("answer_generation_fallback", extra={"error_code": exc.error_code.value})
-        payload = AnswerPayload(
-            answer=_extractive_fallback(state["user_query"], evidence, tool_text),
-            citation_chunk_ids=[chunks[0].chunk_id] if chunks else [],
-        )
+        if state.get("assistant_domain") == "travel":
+            fallback, fallback_ids = _offline_answer(state, model_configured=True)
+            payload = AnswerPayload(answer=fallback, citation_chunk_ids=list(fallback_ids))
+        else:
+            payload = AnswerPayload(
+                answer=_extractive_fallback(state["user_query"], evidence, tool_text),
+                citation_chunk_ids=[chunks[0].chunk_id] if chunks else [],
+            )
         usage = TokenUsage()
+        origin = "generation_fallback"
     citations = [
         Citation(
             document_id=chunk.document_id,
@@ -139,11 +223,13 @@ async def generate_node(state: AgentState, llm: LLMProvider) -> dict:
         "refused": payload.refused,
         "latency": latency,
         "token_usage": merged,
+        "extra": {"answer_origin": origin},
     }
 
 
 async def refuse_node(state: AgentState) -> dict:
     return {
+        "extra": {"answer_origin": "scope_rule"},
         "final_answer": (
             "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。"
             if state.get("assistant_domain") == "travel"
@@ -229,6 +315,16 @@ def _offline_answer(state: AgentState, *, model_configured: bool = False) -> tup
                 )
 
     chunks = state.get("retrieved_chunks") or []
+    if chunks and state.get("assistant_domain") == "travel" and strategy == RetrievalStrategy.MULTI:
+        excerpts = []
+        for chunk in chunks[:6]:
+            content = chunk.content.strip()
+            excerpt = content[:320] + ("…" if len(content) > 320 else "")
+            excerpts.append(f"【{chunk.clause_id or chunk.title}】\n> {excerpt}")
+        return (
+            reason + "，以下是相关条款摘录，请结合适用条件核对：\n\n" + "\n\n".join(excerpts),
+            {chunk.chunk_id for chunk in chunks[:6]},
+        )
     if chunks:
         chunk = chunks[0]
         excerpt = chunk.content.strip()[:260]

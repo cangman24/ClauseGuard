@@ -19,7 +19,13 @@ SQLite + 内存向量，见 [02](02-getting-started.md)。
 docker compose up --build -d
 ```
 
-启动后访问 `http://127.0.0.1:8000`，停止服务使用 `docker compose down`。数据保存在 Compose volume `clauseguard-data` 中。
+镜像和三种 Compose 均默认差旅模式。政策固定在 `/app/policies/travel`，与数据库卷 `/app/data` 分开；镜像包含五篇政策、评测入口和演示数据脚本，不包含本地密钥配置。
+
+生产模式的聊天接口必须携带 Bearer 凭证。启动前配置 `TRAVEL_API_USERS`，其值为用户 ID 到自选令牌的 JSON 映射。种子报销单归属 `u_demo`；可使用 `docker compose exec api python -m scripts.seed_demo --travel` 创建。请求 `/api/v1/chat` 时，通过 `Authorization: Bearer <令牌>` 访问，正文中的 `user_id` 不能替代凭证。
+
+网页尚未提供登录界面，直接打开容器网页不等于已登录。浏览器体验请使用 README 的本机开发方式；Docker 当前用于带凭证的 API 验证。
+
+启动后可访问健康检查 `http://127.0.0.1:8000/api/v1/health`，停止服务使用 `docker compose down`。数据保存在 Compose volume `clauseguard-data` 中。
 
 ### 三种运行模式
 
@@ -65,7 +71,7 @@ api:
 - [ ] `pip install -e ".[rerank]"` 后重跑 retrieval，报告含 `hybrid+cross-encoder`
 - [ ] `pip install -e ".[docs]"` 后用真实 PDF/扫描件验证 ingest；换切分后重跑 `--task retrieval`
 - [x] `u_demo` / `anonymous` 全局读单已关闭
-- [ ] 在可信网关认证用户并绑定 `user_id`；当前请求体仍可伪造身份，不可直接对公网开放
+- [x] 差旅接口通过服务端令牌映射绑定用户，忽略请求体身份；真实账号系统与网页登录仍待接入
 - [ ] liveness / readiness 分开（见 [08](08-reliability.md#探活)）
 - [ ] 密钥不在日志、镜像、README
 - [ ] 长期 Postgres 用 Alembic（现在启动仍 `create_all`）
@@ -76,7 +82,7 @@ API 无粘滞：session 在 DB。进程内限流多副本不共享 → 生产配
 
 改 `knowledge/` 文档后重启 API。`chunk_id` 在同一切分结果下稳定，Qdrant upsert 覆盖。无 CMS。生产 ingest 走 Unstructured；系统包需要 poppler、tesseract（`chi_sim`）、处理 Office 时的 libreoffice。换解析器后重跑 `--task retrieval`。
 
-应用无状态（除 DB）。回滚镜像即可。Alembic `0002` 退货表，schema 回滚需显式 `downgrade`。
+应用无状态（除 DB）。回滚镜像即可。Alembic `0002` 添加退货表，`0003` 添加差旅报销与提案表；schema 回滚需显式 `downgrade`。
 
 ---
 

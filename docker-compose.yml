@@ -3,12 +3,19 @@ services:
     build: .
     container_name: clauseguard
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       DATABASE_URL: sqlite+aiosqlite:///./data/local/app.db
       REDIS_URL: ""
       QDRANT_URL: ""
       APP_ENV: production
+      ASSISTANT_DOMAIN: travel
+      KNOWLEDGE_DIR: /app/policies/travel
+      QDRANT_COLLECTION: clauseguard_travel_v1
+      TRAVEL_API_USERS: "${TRAVEL_API_USERS:-{}}"
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_MIN_JSON_TOKENS: ${DEEPSEEK_MIN_JSON_TOKENS:-0}
       LOG_LEVEL: INFO
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       LOCAL_EMBEDDING_ENABLED: "false"

@@ -13,6 +13,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     APP_ENV=production \
+    ASSISTANT_DOMAIN=travel \
+    KNOWLEDGE_DIR=/app/policies/travel \
+    QDRANT_COLLECTION=clauseguard_travel_v1 \
     LOCAL_EMBEDDING_ENABLED=false \
     CROSS_ENCODER_ENABLED=false \
     UNSTRUCTURED_ENABLED=false
@@ -23,6 +26,9 @@ WORKDIR /app
 COPY pyproject.toml README.md /app/
 COPY app /app/app
 COPY knowledge /app/knowledge
+COPY data/policies /app/policies
+COPY eval /app/eval
+COPY scripts/seed_demo.py /app/scripts/seed_demo.py
 COPY --from=frontend /web/dist /app/frontend/dist
 RUN pip install --upgrade pip && if [ "$INSTALL_RERANK" = "true" ]; then pip install ".[rerank]"; else pip install "."; fi \
     && mkdir -p /app/data/local \

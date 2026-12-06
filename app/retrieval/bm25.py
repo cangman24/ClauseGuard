@@ -45,6 +45,14 @@ class BM25Retriever:
             results.append(chunk)
         return results
 
+    def find_clause(self, clause_id: str, *, policy_version: str) -> list[RetrievedChunk]:
+        """Resolve references within the same policy version, including split clauses."""
+        return [
+            chunk.model_copy(deep=True)
+            for chunk in self._chunks
+            if chunk.clause_id == clause_id and chunk.policy_version == policy_version
+        ]
+
 
 class InvertedIndex:
     """Tiny helper used in tests to inspect token coverage."""

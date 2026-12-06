@@ -9,11 +9,14 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import cast
 
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agents.graph import build_graph
+from app.agents.nodes.travel import travel_strategy
 from app.agents.state import AgentState
 from app.config.settings import Settings
+from app.core.enums import RetrievalStrategy
 from app.core.exceptions import AppError, GuardrailError, InvalidRequestError, RateLimitError
 from app.core.ids import new_id
 from app.core.request_scope import request_session
@@ -77,7 +80,8 @@ class ChatService:
             response = self._to_response(result, session_id=session_id, trace_id=trace_id)
             await self._persist(db, request, response, summary=result.get("summary") or "")
             await db.commit()
-        self._remember_pending(request, response)
+        if self._settings.assistant_domain != "travel":
+            self._remember_pending(request, response)
         self._observe(response, started)
         return response
 
@@ -138,13 +142,29 @@ class ChatService:
                 }
                 yield {"event": "done", "trace_id": trace_id}
                 return
+            if isinstance(holder["error"], AppError):
+                exc = holder["error"]
+                await db.rollback()
+                yield {
+                    "event": "answer",
+                    "data": ChatResponse(
+                        answer=exc.message,
+                        session_id=session_id,
+                        trace_id=trace_id,
+                        refused=True,
+                        error_code=exc.error_code.value,
+                    ).model_dump(mode="json"),
+                }
+                yield {"event": "done", "trace_id": trace_id}
+                return
             if holder["error"] is not None:
                 raise holder["error"]
             merged: AgentState = holder["merged"]
             response = self._to_response(merged, session_id=session_id, trace_id=trace_id)
             await self._persist(db, request, response, summary=merged.get("summary") or "")
             await db.commit()
-        self._remember_pending(request, response)
+        if self._settings.assistant_domain != "travel":
+            self._remember_pending(request, response)
         self._observe(response, started)
         # Never stream the LLM's JSON envelope or an answer that may still be
         # replaced by the faithfulness check. Only the final answer is public.
@@ -165,10 +185,19 @@ class ChatService:
         session_id: str,
         trace_id: str,
     ) -> AgentState:
-        confirmed_action = self._resolve_confirmation(request, session_id)
+        travel = self._settings.assistant_domain == "travel"
+        business = travel and (
+            bool(request.confirm_action_id or request.cancel_action_id)
+            or travel_strategy(request.message) == RetrievalStrategy.AGENT
+        )
+        if business and self._settings.use_sqlite:
+            await db.execute(text("BEGIN IMMEDIATE"))
+        confirmed_action = None if travel else self._resolve_confirmation(request, session_id)
         sessions = SessionRepository(db)
         await sessions.get_or_create(session_id, request.user_id)
         history = await sessions.recent_messages(session_id)
+        if travel and not business:
+            await db.commit()
         return {
             "trace_id": trace_id,
             "session_id": session_id,
@@ -185,6 +214,7 @@ class ChatService:
             "token_usage": TokenUsage(),
             "latency": LatencyBreakdown(),
             "confirm_action_id": request.confirm_action_id,
+            "cancel_action_id": request.cancel_action_id,
             "confirmed_action": confirmed_action,
             "idempotency_key": request.idempotency_key,
         }

@@ -23,3 +23,5 @@ docs
 *.md
 !README.md
 scratch/
+!data/policies/**/*.md
+.model-profiles/

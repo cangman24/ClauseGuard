@@ -22,12 +22,14 @@ class Settings(BaseSettings):
     app_env: Literal["development", "testing", "production"] = "development"
     app_name: str = "clauseguard"
     assistant_domain: Literal["ecommerce", "travel"] = "ecommerce"
+    travel_api_users: dict[str, SecretStr] = Field(default_factory=dict)
+    travel_confirmation_ttl_seconds: int = Field(default=900, ge=1, le=86400)
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
 
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
-    deepseek_model: str = "deepseek-chat"
+    deepseek_model: str = "deepseek-flash"
     deepseek_min_json_tokens: int = Field(default=0, ge=0)
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 3

@@ -10,7 +10,7 @@
 
 对应：`app/config/settings.py`、`.env.example`、`tests/conftest.py`。
 
-差旅模式使用 ASSISTANT_DOMAIN=travel、KNOWLEDGE_DIR=data/policies/travel 和独立的 QDRANT_COLLECTION=clauseguard_travel_v1。ASSISTANT_DOMAIN 默认 ecommerce，切换后需重启服务。差旅分流当前采用规则，工具路径返回尚未开通提示。
+差旅模式使用 ASSISTANT_DOMAIN=travel、KNOWLEDGE_DIR=data/policies/travel 和独立的 QDRANT_COLLECTION=clauseguard_travel_v1。ASSISTANT_DOMAIN 默认 ecommerce，切换后需重启服务。差旅分流当前采用规则，工具路径支持报销查询和提案确认提交。
 
 ## 加载方式
 
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     deepseek_api_key: SecretStr = SecretStr("")
-    deepseek_model: str = "deepseek-chat"  # API 上的 DeepSeek-V3
+    deepseek_model: str = "deepseek-flash"  # 官方 API 模型名称
 
     @property
     def llm_configured(self) -> bool:
@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 ```
 
 `get_settings()` 有 `lru_cache`。测试改环境后必须 `clear_settings_cache()`。
+
+本机的服务地址、模型名与密钥可按[本地模型配置](model-profiles.md)切换；切换只修改模型相关字段，其他应用和数据库配置保留。
 
 `APP_ENV=development|testing|production`。`tests/conftest.py` 强制 `APP_ENV=testing` 并清空 LLM/Embedding key；测试环境不下载 Cross-Encoder。
 
@@ -55,7 +57,7 @@ class Settings(BaseSettings):
 |---|---|---|
 | `DEEPSEEK_API_KEY` | 空 | 空则 Fake LLM |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容 |
-| `DEEPSEEK_MODEL` | `deepseek-chat` | |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | 实际可用型号以服务商模型列表为准 |
 | `DEEPSEEK_MIN_JSON_TOKENS` | 0 | 结构化回答的最低输出预算。思考模型可设为 2048，截断后最多提高预算重试一次。 |
 | `LLM_TIMEOUT_SECONDS` | `30` | 读超时 |
 | `LLM_MAX_RETRIES` | `3` | 仅可重试错误 |
@@ -128,3 +130,5 @@ class Settings(BaseSettings):
 ---
 
 上一章 [06](06-api-reference.md) · 下一章 [08 · 可靠性](08-reliability.md)
+
+TRAVEL_API_USERS 为用户ID到 Bearer 令牌的JSON映射，默认空映射仅供本机非生产演示。TRAVEL_CONFIRMATION_TTL_SECONDS 默认900秒，控制新建差旅提案的有效期。

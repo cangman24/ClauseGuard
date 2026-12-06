@@ -18,6 +18,10 @@ class SessionRepository:
             row = SessionRow(session_id=session_id, user_id=user_id)
             self._session.add(row)
             await self._session.flush()
+        elif row.user_id != user_id:
+            from app.core.exceptions import UnauthorizedError
+
+            raise UnauthorizedError("无权访问这个会话。")
         return row
 
     async def recent_messages(self, session_id: str, *, limit: int = 20) -> list[ChatMessage]:

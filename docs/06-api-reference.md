@@ -139,3 +139,11 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 POST /api/v1/admin/retrieve 使用当前服务配置的知识库。请求示例为 {"query":"高铁二等座报销", "top_k":5}。query 长度为 1–2000 字符，top_k 为 1–20，默认 5。
 
 返回检索片段数组，每个片段包含正文、section、clause_id 和 policy_version。旧文档的 clause_id 可为空。该接口用于检查证据，不执行业务写入，也不调用生成模型。它复用管理员权限检查，配置 ADMIN_API_TOKEN 时需提供 x-admin-token，生产环境未配置管理员令牌时禁用。
+
+## 差旅提案确认
+
+差旅聊天请求支持 confirm_action_id 或 cancel_action_id，二者互斥，须携带原提案所属 session_id。沿用 POST /api/v1/chat 和 /api/v1/chat/stream，响应使用现有 pending_action 卡片。重复确认已执行提案返回既有提交结果。
+
+TRAVEL_API_USERS 为用户ID到 Bearer 令牌的映射。服务端以令牌确定用户，覆盖请求体 user_id。未配置映射时，只允许非生产环境的本机连接使用固定 u_demo 演示身份。生产环境始终要求令牌。
+
+TRAVEL_CONFIRMATION_TTL_SECONDS 默认900秒。过期、跨用户、跨会话、取消后确认、草稿变更均拒绝写入。查询工具为 get_expense，写工具为 submit_expense，工具金额单位为分。

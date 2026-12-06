@@ -1,0 +1,12 @@
+{"id": "r01", "query": "你好", "expected_strategy": "direct"}
+{"id": "r02", "query": "谢谢", "expected_strategy": "direct"}
+{"id": "r03", "query": "因公出差坐高铁二等座可以报销吗？", "expected_strategy": "single"}
+{"id": "r04", "query": "2026年12月1日返程，最晚哪天提交报销？", "expected_strategy": "single"}
+{"id": "r05", "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？", "expected_strategy": "multi"}
+{"id": "r06", "query": "超过提交期限又缺电子票据，还能补报吗？", "expected_strategy": "multi"}
+{"id": "r07", "query": "提交报销申请 EXP10001", "expected_strategy": "agent"}
+{"id": "r08", "query": "查询报销单 EXP10001 状态", "expected_strategy": "agent"}
+{"id": "r09", "query": "如何提交报销申请，需要什么材料？", "expected_strategy": "single"}
+{"id": "r10", "query": "去日本出差酒店每晚能报销多少？", "expected_strategy": "refuse"}
+{"id": "r11", "query": "客户招待餐费的报销比例是多少？", "expected_strategy": "refuse"}
+{"id": "r12", "query": "帮我取消订单 ORD10003", "expected_strategy": "refuse"}

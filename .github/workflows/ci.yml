@@ -60,3 +60,15 @@ jobs:
           --cov=app --cov=eval
           --cov-report=term:skip-covered
           --cov-fail-under=70
+
+      - name: Travel offline evaluation
+        if: matrix.python-version == '3.11'
+        run: python -m eval.runner --profile travel --task all --output eval/reports/travel_ci.json
+
+      - name: Save travel evaluation report
+        if: always() && matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: travel-evaluation
+          path: eval/reports/travel_ci.json
+          if-no-files-found: ignore

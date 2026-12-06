@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 
 from app.core.exceptions import RetrievalError
@@ -83,3 +84,29 @@ class HybridRetriever:
     ) -> list[RetrievedChunk]:
         selected = self._threshold_route.match(query) if self._threshold_route else None
         return prioritize(chunks, selected, limit) if selected else chunks
+
+    def expand_clause_references(
+        self, chunks: list[RetrievedChunk], *, limit: int = 6, max_depth: int = 2
+    ) -> list[RetrievedChunk]:
+        """Follow bounded policy references before adding lower-ranked evidence."""
+        pending = [(chunk, 0) for chunk in chunks]
+        seen: set[str] = set()
+        expanded: list[RetrievedChunk] = []
+        while pending and len(expanded) < limit:
+            chunk, depth = pending.pop(0)
+            if chunk.chunk_id in seen:
+                continue
+            seen.add(chunk.chunk_id)
+            expanded.append(chunk)
+            if not chunk.clause_id or depth >= max_depth:
+                continue
+            references = list(dict.fromkeys(re.findall(r"\b[A-Z]{2,8}-\d{3,6}\b", chunk.content)))
+            resolved: list[tuple[RetrievedChunk, int]] = []
+            for clause_id in references:
+                for referenced in self._bm25.find_clause(
+                    clause_id, policy_version=chunk.policy_version
+                ):
+                    referenced.source = "policy-reference"
+                    resolved.append((referenced, depth + 1))
+            pending[0:0] = resolved
+        return expanded

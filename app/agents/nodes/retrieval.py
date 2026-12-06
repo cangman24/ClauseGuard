@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 
 from app.agents.state import AgentState
@@ -25,14 +26,17 @@ async def retrieval_node(
     settings: Settings,
 ) -> dict:
     started = time.perf_counter()
-    query = state["user_query"]
+    query = state.get("travel_policy_query") or state["user_query"]
+    if settings.assistant_domain == "travel":
+        # The policy uses 退改签 for both refunding and changing a ticket.
+        query = re.sub(r"退改签|退票|改签", "退改签", query)
     strategy = state.get("strategy")
     top_k = (
         settings.retrieval_top_k_complex
         if strategy == RetrievalStrategy.MULTI
         else settings.retrieval_top_k_simple
     )
-    if strategy == RetrievalStrategy.MULTI:
+    if strategy == RetrievalStrategy.MULTI and not state.get("travel_missing_fields"):
         chunks = await self_rag.retrieve(query, top_k=top_k)
         rewritten = [query]
     else:
@@ -43,6 +47,8 @@ async def retrieval_node(
             for candidate in await retriever.retrieve(search_query, top_k=top_k):
                 by_id.setdefault(candidate.chunk_id, candidate)
         chunks = await reranker.rerank(query, list(by_id.values()), top_n=settings.rerank_top_n)
+    if settings.assistant_domain == "travel":
+        chunks = retriever.expand_clause_references(chunks, limit=6)
     latency = state.get("latency") or LatencyBreakdown()
     latency.retrieval_ms = (time.perf_counter() - started) * 1000
     return {"retrieved_chunks": chunks, "rewritten_queries": rewritten, "latency": latency}

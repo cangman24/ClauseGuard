@@ -21,6 +21,9 @@ class AgentState(TypedDict, total=False):
     user_id: str
     user_query: str
     assistant_domain: str
+    travel_policy_query: str
+    travel_missing_fields: list[str]
+    travel_clarification_topic: str | None
     messages: list[ChatMessage]
     summary: str
     intent: IntentResult | None
@@ -33,6 +36,7 @@ class AgentState(TypedDict, total=False):
     tool_results: list[ToolResult]
     pending_action: ActionProposal | None
     confirmed_action: ActionProposal | None
+    cancel_action_id: str | None
     confirm_action_id: str | None
     idempotency_key: str | None
     final_answer: str | None

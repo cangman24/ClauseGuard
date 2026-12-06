@@ -163,7 +163,9 @@ def eval_intent_overlay() -> dict:
     }
 
 
-async def eval_retrieval(*, knowledge_dir: str = "knowledge", dataset: Path = RAG_PATH) -> dict:
+async def eval_retrieval(
+    *, knowledge_dir: str = "knowledge", dataset: Path = RAG_PATH, settings=None
+) -> dict:
     from app.config.settings import get_settings
     from app.providers.embeddings import build_embedding_provider
     from app.providers.reranker import CrossEncoderRerankProvider, LexicalRerankProvider
@@ -172,12 +174,12 @@ async def eval_retrieval(*, knowledge_dir: str = "knowledge", dataset: Path = RA
     from app.retrieval.reranker import DocumentReranker
     from app.retrieval.vector import VectorRetriever
 
-    settings = get_settings()
+    settings = settings or get_settings()
     embedder = build_embedding_provider(settings)
     dense_backend = getattr(embedder, "backend", "vector")
     vector_label = "hash-vector" if dense_backend == "hash" else dense_backend
     hybrid_label = f"bm25+{vector_label}+rrf"
-    bm25, store, _ = await ingest_to_memory(knowledge_dir, embedder)
+    bm25, store, _ = await ingest_to_memory(knowledge_dir, embedder, settings=settings)
     vector = VectorRetriever(store, embedder)
     hybrid = HybridRetriever(bm25, vector, rrf_k=60)
     source_rows = load_jsonl(dataset)
@@ -593,16 +595,31 @@ def main() -> None:
         choices=["all", "intent", "retrieval", "generation", "e2e"],
         default="all",
     )
+    parser.add_argument("--profile", choices=["ecommerce", "travel"], default="ecommerce")
+    parser.add_argument("--output", type=Path, help="Optional report path")
     parser.add_argument("--llm", action="store_true")
     parser.add_argument("--knowledge-dir", help="Knowledge directory for a retrieval evaluation")
     parser.add_argument("--dataset", type=Path, help="JSONL dataset for a retrieval evaluation")
     args = parser.parse_args()
-    if (args.knowledge_dir or args.dataset) and args.task != "retrieval":
+    if (
+        args.profile != "travel"
+        and (args.knowledge_dir or args.dataset)
+        and args.task != "retrieval"
+    ):
         parser.error("--knowledge-dir and --dataset require --task retrieval")
     if bool(args.knowledge_dir) != bool(args.dataset):
         parser.error("Supply --knowledge-dir and --dataset together")
 
     async def _go() -> dict:
+        if args.profile == "travel":
+            from eval.travel import DATASET, POLICIES, run
+
+            return await run(
+                task=args.task,
+                llm=args.llm,
+                dataset=args.dataset or DATASET,
+                knowledge_dir=Path(args.knowledge_dir) if args.knowledge_dir else POLICIES,
+            )
         if args.task == "all":
             return await run_all(llm=args.llm)
         if args.task == "intent":
@@ -630,13 +647,16 @@ def main() -> None:
     report = asyncio.run(_go())
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = REPORT_DIR / f"{args.task}_{stamp}.json"
+    path = args.output or REPORT_DIR / f"{args.profile}_{args.task}_{stamp}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     latest = REPORT_DIR / "latest.json"
     text = json.dumps(report, ensure_ascii=False, indent=2)
     path.write_text(text, encoding="utf-8")
     latest.write_text(text, encoding="utf-8")
     print(text)
     print(f"\nWrote {path}")
+    if report.get("automated_checks_passed") is False:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

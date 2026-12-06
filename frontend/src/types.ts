@@ -36,6 +36,7 @@ export interface ChatRequest {
   session_id?: string;
   user_id: string;
   confirm_action_id?: string;
+  cancel_action_id?: string;
 }
 
 export interface Capabilities {

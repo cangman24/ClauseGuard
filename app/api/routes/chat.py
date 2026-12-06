@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sse_starlette import JSONServerSentEvent
 from sse_starlette.sse import EventSourceResponse
 
-from app.api.dependencies import get_container
+from app.api.dependencies import bind_chat_identity, get_container
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.container import AppContainer
 
@@ -18,6 +18,7 @@ async def chat(
     container: AppContainer = Depends(get_container),
 ) -> ChatResponse:
     """Answer one turn and return the full JSON response."""
+    payload = bind_chat_identity(request, payload, container)
     return await container.chat_service.chat(payload, trace_id=request.state.trace_id)
 
 
@@ -28,6 +29,8 @@ async def chat_stream(
     container: AppContainer = Depends(get_container),
 ) -> EventSourceResponse:
     """Answer one turn as an SSE stream of node, token and answer events."""
+
+    payload = bind_chat_identity(request, payload, container)
 
     async def events():
         async for item in container.chat_service.stream(payload, trace_id=request.state.trace_id):

@@ -32,6 +32,10 @@ from app.tools.registry import ToolRegistry
 
 
 def _route_after_complexity(state: AgentState) -> str:
+    if state.get("travel_missing_fields"):
+        if state.get("travel_clarification_topic") in {"seat", "invoice_deadline"}:
+            return "retrieve_docs"
+        return "generate_answer"
     strategy = state.get("strategy") or RetrievalStrategy.SINGLE
     mapping = {
         RetrievalStrategy.DIRECT: "generate_answer",
@@ -86,7 +90,7 @@ def build_graph(
     )
     graph.add_node(
         "plan_tasks",
-        travel_tool_node
+        partial(travel_tool_node, registry=registry, settings=settings)
         if settings.assistant_domain == "travel"
         else partial(planner_node, planner=planner),
     )

@@ -77,7 +77,17 @@ async def faithfulness_node(
     if (
         state.get("refused")
         or state.get("pending_action")
+        or state.get("travel_missing_fields")
         or (state.get("extra") or {}).get("missing_order_id")
+        or (
+            state.get("assistant_domain") == "travel"
+            and (state.get("extra") or {}).get("answer_origin")
+            in {
+                "deterministic_calculation",
+                "amount_clarification",
+                "deterministic_policy_guidance",
+            }
+        )
     ):
         return {}
     chunks = state.get("retrieved_chunks") or []
@@ -91,17 +101,23 @@ async def faithfulness_node(
             "refused": True,
         }
     tool_text = str([t.model_dump() for t in tools])
+    query = state.get("travel_policy_query") or state["user_query"]
     result = await checker.check(
-        query=state["user_query"],
+        query=query,
         answer=answer,
         chunks=chunks,
         tool_results_text=tool_text,
     )
-    extra = {"faithfulness": result.model_dump(), "self_corrected": False}
+    extra = {
+        **(state.get("extra") or {}),
+        "faithfulness": result.model_dump(),
+        "self_corrected": False,
+    }
     if result.supported:
         return {"extra": extra}
     HALLUCINATION_FLAGS.inc()
     if result.rationale == "checker_unavailable":
+        extra["answer_origin"] = "validation_fallback"
         fallback_answer, citation_ids = _offline_answer(state, model_configured=True)
         citations = [
             Citation(
@@ -123,14 +139,22 @@ async def faithfulness_node(
     patched, judged, corrected = await self_correct_answer(
         llm=llm,
         checker=checker,
-        query=state["user_query"],
+        query=query,
         answer=answer,
         chunks=chunks,
         tool_results_text=tool_text,
         first_result=result,
     )
-    extra = {"faithfulness": judged.model_dump(), "self_corrected": corrected}
+    extra = {
+        **(state.get("extra") or {}),
+        "faithfulness": judged.model_dump(),
+        "self_corrected": corrected,
+        "answer_origin": "self_correction_pipeline"
+        if corrected
+        else (state.get("extra") or {}).get("answer_origin", "unclassified"),
+    }
     if not judged.supported:
+        extra["answer_origin"] = "evidence_refusal"
         return {
             "final_answer": "现有证据不足，暂时无法给出可靠答复。请补充信息或转人工。",
             "citations": [],

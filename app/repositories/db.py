@@ -25,6 +25,7 @@ def create_engine(settings: Settings) -> AsyncEngine:
     if settings.use_sqlite:
         Path("data/local").mkdir(parents=True, exist_ok=True)
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
         if ":memory:" in settings.database_url:
             kwargs["poolclass"] = StaticPool
     else:

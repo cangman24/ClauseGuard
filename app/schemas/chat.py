@@ -2,7 +2,7 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.core.enums import IntentLabel, QueryComplexity, RetrievalStrategy, ToolRisk
 from app.schemas.common import LatencyBreakdown, TokenUsage
@@ -21,7 +21,14 @@ class ChatRequest(BaseModel):
     user_id: str = Field(default="anonymous", min_length=1, max_length=64)
     stream: bool = False
     confirm_action_id: str | None = None
+    cancel_action_id: str | None = None
     idempotency_key: str | None = Field(default=None, max_length=128)
+
+    @model_validator(mode="after")
+    def one_action(self):
+        if self.confirm_action_id and self.cancel_action_id:
+            raise ValueError("不能同时确认和取消提案")
+        return self
 
 
 class ActionProposal(BaseModel):

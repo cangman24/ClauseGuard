@@ -67,3 +67,6 @@ logs/
 *.tmp
 scratch/
 .node/
+
+# Local model credentials and provider profiles
+.model-profiles/
