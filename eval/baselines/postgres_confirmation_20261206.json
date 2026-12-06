@@ -1,0 +1,29 @@
+{
+  "commit": "fbe4416b1ec8ffcd1d0ed1a69d08550c780df7b5",
+  "working_tree_dirty": false,
+  "python": "3.12.16",
+  "postgres_version": "postgres (PostgreSQL) 16.16",
+  "worker_count": 2,
+  "parallel_confirmations": 8,
+  "parallel_rounds": 5,
+  "exit_code": 0,
+  "cases": [
+    {
+      "name": "test_cross_worker_and_restart",
+      "passed": true
+    },
+    {
+      "name": "test_parallel_proposals_submit_once",
+      "passed": true
+    },
+    {
+      "name": "test_permissions_expiry_cancel_and_snapshot",
+      "passed": true
+    },
+    {
+      "name": "test_audit_failure_rolls_back_entire_submission",
+      "passed": true
+    }
+  ],
+  "limitations": "Local two-process HTTP verification; not database HA, power-loss or load testing."
+}
