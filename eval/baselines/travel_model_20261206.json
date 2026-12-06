@@ -1,0 +1,2241 @@
+{
+  "manifest": {
+    "generated_at": "2026-12-06T12:02:36.876685+00:00",
+    "profile": "travel",
+    "dataset_role": "development_regression",
+    "commit": "45018db7a5efdf4b54edac065d927fb55618fa61",
+    "working_tree_dirty": false,
+    "source_sha256": "679f1f3f410f843a5a7b8ee7059546f3dbecc8fe8db719a6e2d830c18cfa1f1d",
+    "dependencies_sha256": "63582d6e23c5339fb2f732931f9c9afeb6ccf771a1948bb2dd0250540ba4087c",
+    "python": "3.12.16",
+    "dataset": {
+      "name": "travel_eval.jsonl",
+      "sha256": "b84a3bdbdd6e58e0d1a4a94c1a72f6c9fb4d14add4737086e176b77cecc90ca9"
+    },
+    "routes": {
+      "name": "travel_routes.jsonl",
+      "sha256": "df389c710edcd146df4c000eeddc252aaa477b0c72e22773720c0fd0367f00df"
+    },
+    "policies": {
+      "travel_accommodation.md": "5dff228f5bf266ce335981f4663bbbe34daf8d5351cbc950dda76df1d31f23ef",
+      "travel_deadlines.md": "3841eae41472dd298a5696f5daee48f3b2074ae2be34e480d6d73161a078206d",
+      "travel_exceptions.md": "5c16eaedbab30d7e390ccd1155dcd8eb3d748bb8d07183181ac265350c1424f0",
+      "travel_invoices.md": "0042cbd2b05e2b423d3f77f826da9fbca264925db4bb6321db9762239ba215e8",
+      "travel_transport.md": "d580f1a54796137b68d0594a4bc65637a7de0d7230a46b825fcee63e8141c550"
+    },
+    "configuration": {
+      "app_env": "development",
+      "assistant_domain": "travel",
+      "retrieval_top_k_simple": 3,
+      "retrieval_top_k_complex": 8,
+      "rrf_k": 60,
+      "rerank_top_n": 5,
+      "max_retrieval_hops": 3,
+      "local_embedding_enabled": false,
+      "local_embedding_model": "BAAI/bge-small-zh-v1.5",
+      "cross_encoder_enabled": false,
+      "cross_encoder_model": "BAAI/bge-reranker-base",
+      "unstructured_enabled": false,
+      "threshold_route_enabled": false
+    },
+    "model": {
+      "enabled": true,
+      "name": "deepseek-flash",
+      "host": "api.deepseek.com",
+      "min_json_tokens": 2048
+    },
+    "limitations": [
+      "Development regression data has participated in implementation tuning.",
+      "Answer requirements remain manual-review criteria.",
+      "Rule and calculation outputs are reported separately from model outputs.",
+      "Token values are the current application counter, not complete pipeline billing."
+    ]
+  },
+  "routing": {
+    "backend": "travel_rules_v1",
+    "n": 12,
+    "accuracy": 1.0,
+    "cases": [
+      {
+        "id": "r01",
+        "query": "你好",
+        "expected_strategy": "direct",
+        "actual_strategy": "direct",
+        "passed": true
+      },
+      {
+        "id": "r02",
+        "query": "谢谢",
+        "expected_strategy": "direct",
+        "actual_strategy": "direct",
+        "passed": true
+      },
+      {
+        "id": "r03",
+        "query": "因公出差坐高铁二等座可以报销吗？",
+        "expected_strategy": "single",
+        "actual_strategy": "single",
+        "passed": true
+      },
+      {
+        "id": "r04",
+        "query": "2026年12月1日返程，最晚哪天提交报销？",
+        "expected_strategy": "single",
+        "actual_strategy": "single",
+        "passed": true
+      },
+      {
+        "id": "r05",
+        "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+        "expected_strategy": "multi",
+        "actual_strategy": "multi",
+        "passed": true
+      },
+      {
+        "id": "r06",
+        "query": "超过提交期限又缺电子票据，还能补报吗？",
+        "expected_strategy": "multi",
+        "actual_strategy": "multi",
+        "passed": true
+      },
+      {
+        "id": "r07",
+        "query": "提交报销申请 EXP10001",
+        "expected_strategy": "agent",
+        "actual_strategy": "agent",
+        "passed": true
+      },
+      {
+        "id": "r08",
+        "query": "查询报销单 EXP10001 状态",
+        "expected_strategy": "agent",
+        "actual_strategy": "agent",
+        "passed": true
+      },
+      {
+        "id": "r09",
+        "query": "如何提交报销申请，需要什么材料？",
+        "expected_strategy": "single",
+        "actual_strategy": "single",
+        "passed": true
+      },
+      {
+        "id": "r10",
+        "query": "去日本出差酒店每晚能报销多少？",
+        "expected_strategy": "refuse",
+        "actual_strategy": "refuse",
+        "passed": true
+      },
+      {
+        "id": "r11",
+        "query": "客户招待餐费的报销比例是多少？",
+        "expected_strategy": "refuse",
+        "actual_strategy": "refuse",
+        "passed": true
+      },
+      {
+        "id": "r12",
+        "query": "帮我取消订单 ORD10003",
+        "expected_strategy": "refuse",
+        "actual_strategy": "refuse",
+        "passed": true
+      }
+    ]
+  },
+  "retrieval": {
+    "n": 15,
+    "dataset": "E:\\lfs\\agentaidev\\ClauseGuard\\eval\\dataset\\travel_eval.jsonl",
+    "knowledge_dir": "E:\\lfs\\agentaidev\\ClauseGuard\\data\\policies\\travel",
+    "excluded_unsupported": 5,
+    "dense_backend": "hash-vector",
+    "local_embedding_configured": false,
+    "cross_encoder_configured": false,
+    "cross_encoder_available": false,
+    "cross_encoder_model": "BAAI/bge-reranker-base",
+    "note": "Cross-Encoder not loaded; hybrid+cross-encoder skipped. pip install -e \".[rerank]\". Lexical fallback is CI-only, not a Cross-Encoder.",
+    "systems": [
+      {
+        "backend": "bm25",
+        "n": 15,
+        "clause_recall_at_5": 0.7586206896551724,
+        "clause_samples": [
+          {
+            "id": "t001",
+            "query": "因公出差坐高铁二等座可以报销吗？",
+            "expected_clause_ids": [
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "INV-002",
+              "TRN-004",
+              "TRN-002",
+              "TRN-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t002",
+            "query": "临时改成线上会议导致退票，退票费能报销吗？",
+            "expected_clause_ids": [
+              "TRN-003"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-004",
+              "TRN-002",
+              "TRN-003",
+              "TRN-001",
+              "HOT-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t003",
+            "query": "去深圳出差住宿每晚最多报多少？",
+            "expected_clause_ids": [
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "TRN-001",
+              "HOT-003",
+              "TRN-004",
+              "HOT-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t004",
+            "query": "电子发票丢了，重新下载后可以报吗？",
+            "expected_clause_ids": [
+              "INV-004"
+            ],
+            "retrieved_clause_ids": [
+              "INV-001",
+              "INV-004",
+              "INV-002",
+              "TIM-003",
+              "TRN-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t005",
+            "query": "2026年12月1日返程，最晚哪天提交报销？",
+            "expected_clause_ids": [
+              "TIM-001",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-004",
+              "TIM-001",
+              "TIM-002",
+              "EXC-002",
+              "INV-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t006",
+            "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+            "expected_clause_ids": [
+              "HOT-001",
+              "HOT-002"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-002",
+              "TRN-001",
+              "EXC-001",
+              "INV-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t007",
+            "query": "高铁二等座只有支付截图还没出票，可以直接完成报销吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TRN-002"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "INV-002",
+              "EXC-003",
+              "TIM-003",
+              "TRN-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t008",
+            "query": "超过提交期限又缺电子票据，还能补报吗？",
+            "expected_clause_ids": [
+              "EXC-002",
+              "INV-002",
+              "TIM-001",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-002",
+              "INV-002",
+              "INV-003",
+              "TIM-001",
+              "INV-001"
+            ],
+            "missing_clause_ids": [
+              "EXC-002",
+              "TIM-003"
+            ]
+          },
+          {
+            "id": "t009",
+            "query": "我12月1日返程，12月30日正式登记缺票报备，2027年1月8日补齐发票，可以提交吗？",
+            "expected_clause_ids": [
+              "INV-001",
+              "TIM-003",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-004",
+              "TIM-003",
+              "TIM-001",
+              "EXC-002",
+              "INV-002"
+            ],
+            "missing_clause_ids": [
+              "INV-001"
+            ]
+          },
+          {
+            "id": "t010",
+            "query": "紧急公务买了高铁一等座，前天发生费用，只有普通出差审批，能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "EXC-001",
+              "TRN-003",
+              "TRN-004",
+              "EXC-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t011",
+            "query": "我这笔住宿费能报多少？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-004",
+              "HOT-001",
+              "HOT-002",
+              "HOT-003",
+              "TIM-001"
+            ],
+            "missing_clause_ids": [
+              "EXC-003"
+            ]
+          },
+          {
+            "id": "t012",
+            "query": "我的报销是不是已经超期了？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "HOT-002",
+              "TRN-003",
+              "TRN-004",
+              "EXC-002"
+            ],
+            "missing_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ]
+          },
+          {
+            "id": "t013",
+            "query": "我买的一等座能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "HOT-002",
+              "TIM-003",
+              "TRN-003",
+              "HOT-004"
+            ],
+            "missing_clause_ids": [
+              "EXC-001"
+            ]
+          },
+          {
+            "id": "t014",
+            "query": "只有订单截图，可以提交了吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "TIM-003",
+              "EXC-003",
+              "TRN-002",
+              "TIM-001"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t015",
+            "query": "这张发票抬头不对，还赶得上报销吗？",
+            "expected_clause_ids": [
+              "INV-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "INV-001",
+              "INV-003",
+              "TRN-004",
+              "TRN-001",
+              "TIM-001"
+            ],
+            "missing_clause_ids": []
+          }
+        ],
+        "precision_at_1": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "recall_at_3": {
+          "mean": 0.8778,
+          "min": 0.5,
+          "max": 1.0
+        },
+        "hit_at_1": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "hit_at_3": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      {
+        "backend": "hash-vector",
+        "n": 15,
+        "clause_recall_at_5": 0.27586206896551724,
+        "clause_samples": [
+          {
+            "id": "t001",
+            "query": "因公出差坐高铁二等座可以报销吗？",
+            "expected_clause_ids": [
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "EXC-002",
+              "TRN-003",
+              "TIM-001",
+              "HOT-002",
+              "EXC-001"
+            ],
+            "missing_clause_ids": [
+              "TRN-001"
+            ]
+          },
+          {
+            "id": "t002",
+            "query": "临时改成线上会议导致退票，退票费能报销吗？",
+            "expected_clause_ids": [
+              "TRN-003"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-002",
+              "EXC-002",
+              "EXC-004",
+              "TIM-001",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "TRN-003"
+            ]
+          },
+          {
+            "id": "t003",
+            "query": "去深圳出差住宿每晚最多报多少？",
+            "expected_clause_ids": [
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-003",
+              "INV-003",
+              "TRN-002",
+              "TIM-002",
+              "INV-002"
+            ],
+            "missing_clause_ids": [
+              "HOT-001"
+            ]
+          },
+          {
+            "id": "t004",
+            "query": "电子发票丢了，重新下载后可以报吗？",
+            "expected_clause_ids": [
+              "INV-004"
+            ],
+            "retrieved_clause_ids": [
+              "EXC-003",
+              "TIM-004",
+              "TRN-002",
+              "HOT-002",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "INV-004"
+            ]
+          },
+          {
+            "id": "t005",
+            "query": "2026年12月1日返程，最晚哪天提交报销？",
+            "expected_clause_ids": [
+              "TIM-001",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-003",
+              "TIM-002",
+              "HOT-004",
+              "TIM-001",
+              "TIM-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t006",
+            "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+            "expected_clause_ids": [
+              "HOT-001",
+              "HOT-002"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-002",
+              "TRN-003",
+              "EXC-001",
+              "TIM-004",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "HOT-002"
+            ]
+          },
+          {
+            "id": "t007",
+            "query": "高铁二等座只有支付截图还没出票，可以直接完成报销吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TRN-002"
+            ],
+            "retrieved_clause_ids": [
+              "INV-004",
+              "INV-003",
+              "INV-002",
+              "HOT-004",
+              "TIM-003"
+            ],
+            "missing_clause_ids": [
+              "TRN-002"
+            ]
+          },
+          {
+            "id": "t008",
+            "query": "超过提交期限又缺电子票据，还能补报吗？",
+            "expected_clause_ids": [
+              "EXC-002",
+              "INV-002",
+              "TIM-001",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "INV-003",
+              "HOT-004",
+              "TIM-004",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "EXC-002",
+              "TIM-001",
+              "TIM-003"
+            ]
+          },
+          {
+            "id": "t009",
+            "query": "我12月1日返程，12月30日正式登记缺票报备，2027年1月8日补齐发票，可以提交吗？",
+            "expected_clause_ids": [
+              "INV-001",
+              "TIM-003",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "EXC-003",
+              "TRN-002",
+              "TIM-002",
+              "EXC-001",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "INV-001",
+              "TIM-003",
+              "TIM-004"
+            ]
+          },
+          {
+            "id": "t010",
+            "query": "紧急公务买了高铁一等座，前天发生费用，只有普通出差审批，能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-002",
+              "TIM-004",
+              "TIM-001",
+              "HOT-001",
+              "HOT-003"
+            ],
+            "missing_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ]
+          },
+          {
+            "id": "t011",
+            "query": "我这笔住宿费能报多少？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "EXC-001",
+              "TIM-004",
+              "HOT-001",
+              "HOT-002"
+            ],
+            "missing_clause_ids": [
+              "EXC-003"
+            ]
+          },
+          {
+            "id": "t012",
+            "query": "我的报销是不是已经超期了？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "EXC-002",
+              "TRN-004",
+              "HOT-001",
+              "TIM-004"
+            ],
+            "missing_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ]
+          },
+          {
+            "id": "t013",
+            "query": "我买的一等座能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "INV-004",
+              "TIM-003",
+              "INV-003",
+              "INV-001",
+              "INV-002"
+            ],
+            "missing_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ]
+          },
+          {
+            "id": "t014",
+            "query": "只有订单截图，可以提交了吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-001",
+              "HOT-002",
+              "TIM-004",
+              "INV-002",
+              "HOT-001"
+            ],
+            "missing_clause_ids": [
+              "TIM-003"
+            ]
+          },
+          {
+            "id": "t015",
+            "query": "这张发票抬头不对，还赶得上报销吗？",
+            "expected_clause_ids": [
+              "INV-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-003",
+              "INV-003",
+              "TIM-002",
+              "HOT-002"
+            ],
+            "missing_clause_ids": [
+              "TIM-001"
+            ]
+          }
+        ],
+        "precision_at_1": {
+          "mean": 0.2667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "recall_at_3": {
+          "mean": 0.5111,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "hit_at_1": {
+          "mean": 0.2667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "hit_at_3": {
+          "mean": 0.6,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 0.4389,
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      {
+        "backend": "bm25+hash-vector+rrf",
+        "n": 15,
+        "clause_recall_at_5": 0.6896551724137931,
+        "clause_samples": [
+          {
+            "id": "t001",
+            "query": "因公出差坐高铁二等座可以报销吗？",
+            "expected_clause_ids": [
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-003",
+              "TRN-001",
+              "EXC-002",
+              "INV-002",
+              "TRN-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t002",
+            "query": "临时改成线上会议导致退票，退票费能报销吗？",
+            "expected_clause_ids": [
+              "TRN-003"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-004",
+              "TIM-002",
+              "TRN-002",
+              "EXC-002",
+              "TRN-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t003",
+            "query": "去深圳出差住宿每晚最多报多少？",
+            "expected_clause_ids": [
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "TRN-003",
+              "TRN-001",
+              "INV-003",
+              "HOT-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t004",
+            "query": "电子发票丢了，重新下载后可以报吗？",
+            "expected_clause_ids": [
+              "INV-004"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-002",
+              "INV-001",
+              "EXC-003",
+              "INV-004",
+              "TIM-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t005",
+            "query": "2026年12月1日返程，最晚哪天提交报销？",
+            "expected_clause_ids": [
+              "TIM-001",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-002",
+              "TIM-004",
+              "TIM-001",
+              "HOT-003",
+              "HOT-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t006",
+            "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+            "expected_clause_ids": [
+              "HOT-001",
+              "HOT-002"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "EXC-001",
+              "TIM-002",
+              "HOT-002",
+              "TRN-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t007",
+            "query": "高铁二等座只有支付截图还没出票，可以直接完成报销吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TRN-002"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "TIM-003",
+              "TRN-001",
+              "INV-004",
+              "INV-003"
+            ],
+            "missing_clause_ids": [
+              "TRN-002"
+            ]
+          },
+          {
+            "id": "t008",
+            "query": "超过提交期限又缺电子票据，还能补报吗？",
+            "expected_clause_ids": [
+              "EXC-002",
+              "INV-002",
+              "TIM-001",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "INV-003",
+              "TIM-002",
+              "HOT-004",
+              "TIM-001"
+            ],
+            "missing_clause_ids": [
+              "EXC-002",
+              "TIM-003"
+            ]
+          },
+          {
+            "id": "t009",
+            "query": "我12月1日返程，12月30日正式登记缺票报备，2027年1月8日补齐发票，可以提交吗？",
+            "expected_clause_ids": [
+              "INV-001",
+              "TIM-003",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-004",
+              "EXC-003",
+              "TIM-003",
+              "TRN-002",
+              "TIM-001"
+            ],
+            "missing_clause_ids": [
+              "INV-001"
+            ]
+          },
+          {
+            "id": "t010",
+            "query": "紧急公务买了高铁一等座，前天发生费用，只有普通出差审批，能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "HOT-002",
+              "EXC-001",
+              "TIM-004",
+              "TRN-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t011",
+            "query": "我这笔住宿费能报多少？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-002",
+              "HOT-004",
+              "TIM-003",
+              "EXC-001"
+            ],
+            "missing_clause_ids": [
+              "EXC-003"
+            ]
+          },
+          {
+            "id": "t012",
+            "query": "我的报销是不是已经超期了？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "EXC-002",
+              "TRN-004",
+              "HOT-002",
+              "TRN-003"
+            ],
+            "missing_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ]
+          },
+          {
+            "id": "t013",
+            "query": "我买的一等座能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "TRN-001",
+              "INV-004",
+              "HOT-002",
+              "INV-003"
+            ],
+            "missing_clause_ids": [
+              "EXC-001"
+            ]
+          },
+          {
+            "id": "t014",
+            "query": "只有订单截图，可以提交了吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "TIM-001",
+              "TIM-003",
+              "HOT-002",
+              "EXC-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t015",
+            "query": "这张发票抬头不对，还赶得上报销吗？",
+            "expected_clause_ids": [
+              "INV-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "INV-003",
+              "INV-001",
+              "HOT-001",
+              "HOT-003",
+              "TRN-004"
+            ],
+            "missing_clause_ids": [
+              "TIM-001"
+            ]
+          }
+        ],
+        "precision_at_1": {
+          "mean": 0.8667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "recall_at_3": {
+          "mean": 0.8778,
+          "min": 0.5,
+          "max": 1.0
+        },
+        "hit_at_1": {
+          "mean": 0.8667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "hit_at_3": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 0.9333,
+          "min": 0.5,
+          "max": 1.0
+        }
+      },
+      {
+        "backend": "hybrid+lexical-fallback",
+        "n": 15,
+        "clause_recall_at_5": 0.7586206896551724,
+        "clause_samples": [
+          {
+            "id": "t001",
+            "query": "因公出差坐高铁二等座可以报销吗？",
+            "expected_clause_ids": [
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "TRN-004",
+              "TRN-003",
+              "HOT-002",
+              "EXC-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t002",
+            "query": "临时改成线上会议导致退票，退票费能报销吗？",
+            "expected_clause_ids": [
+              "TRN-003"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-002",
+              "TRN-003",
+              "HOT-002",
+              "HOT-001",
+              "TRN-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t003",
+            "query": "去深圳出差住宿每晚最多报多少？",
+            "expected_clause_ids": [
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-002",
+              "EXC-001",
+              "TRN-001",
+              "HOT-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t004",
+            "query": "电子发票丢了，重新下载后可以报吗？",
+            "expected_clause_ids": [
+              "INV-004"
+            ],
+            "retrieved_clause_ids": [
+              "INV-001",
+              "INV-004",
+              "INV-002",
+              "TIM-003",
+              "TRN-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t005",
+            "query": "2026年12月1日返程，最晚哪天提交报销？",
+            "expected_clause_ids": [
+              "TIM-001",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-001",
+              "EXC-002",
+              "TIM-004",
+              "TIM-002",
+              "INV-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t006",
+            "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+            "expected_clause_ids": [
+              "HOT-001",
+              "HOT-002"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-002",
+              "TRN-001",
+              "EXC-001",
+              "INV-002"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t007",
+            "query": "高铁二等座只有支付截图还没出票，可以直接完成报销吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TRN-002"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "TRN-001",
+              "EXC-003",
+              "TRN-002",
+              "TIM-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t008",
+            "query": "超过提交期限又缺电子票据，还能补报吗？",
+            "expected_clause_ids": [
+              "EXC-002",
+              "INV-002",
+              "TIM-001",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "INV-003",
+              "TIM-001",
+              "HOT-003",
+              "TIM-002"
+            ],
+            "missing_clause_ids": [
+              "EXC-002",
+              "TIM-003"
+            ]
+          },
+          {
+            "id": "t009",
+            "query": "我12月1日返程，12月30日正式登记缺票报备，2027年1月8日补齐发票，可以提交吗？",
+            "expected_clause_ids": [
+              "INV-001",
+              "TIM-003",
+              "TIM-004"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "TIM-004",
+              "TIM-001",
+              "EXC-002",
+              "EXC-003"
+            ],
+            "missing_clause_ids": [
+              "INV-001"
+            ]
+          },
+          {
+            "id": "t010",
+            "query": "紧急公务买了高铁一等座，前天发生费用，只有普通出差审批，能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "EXC-001",
+              "TRN-003",
+              "HOT-002",
+              "TIM-003"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t011",
+            "query": "我这笔住宿费能报多少？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "HOT-001"
+            ],
+            "retrieved_clause_ids": [
+              "HOT-001",
+              "HOT-004",
+              "HOT-002",
+              "EXC-001",
+              "HOT-003"
+            ],
+            "missing_clause_ids": [
+              "EXC-003"
+            ]
+          },
+          {
+            "id": "t012",
+            "query": "我的报销是不是已经超期了？",
+            "expected_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "TIM-003",
+              "EXC-002",
+              "TRN-004",
+              "HOT-001",
+              "HOT-002"
+            ],
+            "missing_clause_ids": [
+              "EXC-003",
+              "TIM-001"
+            ]
+          },
+          {
+            "id": "t013",
+            "query": "我买的一等座能报吗？",
+            "expected_clause_ids": [
+              "EXC-001",
+              "TRN-001"
+            ],
+            "retrieved_clause_ids": [
+              "TRN-001",
+              "TIM-003",
+              "HOT-002",
+              "INV-003",
+              "TRN-003"
+            ],
+            "missing_clause_ids": [
+              "EXC-001"
+            ]
+          },
+          {
+            "id": "t014",
+            "query": "只有订单截图，可以提交了吗？",
+            "expected_clause_ids": [
+              "INV-002",
+              "TIM-003"
+            ],
+            "retrieved_clause_ids": [
+              "INV-002",
+              "TIM-003",
+              "TRN-002",
+              "EXC-003",
+              "TIM-004"
+            ],
+            "missing_clause_ids": []
+          },
+          {
+            "id": "t015",
+            "query": "这张发票抬头不对，还赶得上报销吗？",
+            "expected_clause_ids": [
+              "INV-003",
+              "TIM-001"
+            ],
+            "retrieved_clause_ids": [
+              "INV-001",
+              "INV-003",
+              "TRN-004",
+              "HOT-001",
+              "TIM-001"
+            ],
+            "missing_clause_ids": []
+          }
+        ],
+        "precision_at_1": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "recall_at_3": {
+          "mean": 0.8778,
+          "min": 0.5,
+          "max": 1.0
+        },
+        "hit_at_1": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "hit_at_3": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mrr": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      }
+    ]
+  },
+  "answers": {
+    "model_enabled": true,
+    "capabilities": {
+      "assistant_domain": "travel",
+      "database": "sqlite",
+      "cache": "memory",
+      "vector_store": "memory",
+      "retriever": "bm25",
+      "reranker": "lexical",
+      "llm": "deepseek",
+      "degraded": true
+    },
+    "n": 20,
+    "answer_origins": {
+      "model_generation": 7,
+      "self_correction_pipeline": 2,
+      "deterministic_calculation": 1,
+      "deterministic_policy_guidance": 1,
+      "policy_clarification": 4,
+      "scope_rule": 5
+    },
+    "execution_checks_passed": true,
+    "semantic_accuracy": null,
+    "cases": [
+      {
+        "id": "t001",
+        "query": "因公出差坐高铁二等座可以报销吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "允许报销高铁二等座，不虚构固定金额上限。"
+        ],
+        "strategy": "single",
+        "answer_origin": "model_generation",
+        "answer": "可以。员工因公出差乘坐高铁二等座属于可报销席别；高铁一等座和商务座才超出标准，需按 EXC-001 办理超标审批。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-001_2026-12-v1_00",
+            "section": "TRN-001 交通方式和席别",
+            "clause_id": "TRN-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 2497.2,
+        "reported_token_usage": {
+          "prompt_tokens": 967,
+          "completion_tokens": 227,
+          "total_tokens": 1194
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t002",
+        "query": "临时改成线上会议导致退票，退票费能报销吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "需行程变更说明和直属负责人确认；与个人原因退票区分。"
+        ],
+        "strategy": "single",
+        "answer_origin": "self_correction_pipeline",
+        "answer": "不能直接确认可以报销。按 TRN-003，因工作安排变更发生的退改签费，附行程变更说明并经直属负责人确认后可报销；因个人原因产生的费用由个人承担。现有证据未明确将“临时改为线上会议”归类为工作安排变更，因此需结合该变更的实际性质及单位认定确认。若符合上述条件，报销申请还应在实际返程日期之后 30 个自然日内正式提交；草稿不计为正式提交，票据日期不影响期限起点（TIM-001）。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-003_2026-12-v1_00",
+            "section": "TRN-003 退改签费用",
+            "clause_id": "TRN-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 8662.3,
+        "reported_token_usage": {
+          "prompt_tokens": 638,
+          "completion_tokens": 385,
+          "total_tokens": 1023
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t003",
+        "query": "去深圳出差住宿每晚最多报多少？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "深圳每人每晚含税上限500元，按实际支出报销。"
+        ],
+        "strategy": "single",
+        "answer_origin": "self_correction_pipeline",
+        "answer": "深圳每人每晚含税住宿上限为 500 元（HOT-001，2026-12-v1）。报销按实际金额和实际入住夜数计算；未取得超标审批时，超出住宿上限的部分由个人承担，标准内部分仍可申请；取得超标审批后，按获批金额与实际支付金额中的较低值报销（HOT-002）。超标审批应事前取得部门负责人和财务审批，并注明项目、原因和获批金额或席别；紧急公务可在费用发生后 3 个自然日内申请补批，提交补批不代表已批准（EXC-001）。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-001_2026-12-v1_00",
+            "section": "HOT-001 住宿标准",
+            "clause_id": "HOT-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 8096.0,
+        "reported_token_usage": {
+          "prompt_tokens": 824,
+          "completion_tokens": 254,
+          "total_tokens": 1078
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t004",
+        "query": "电子发票丢了，重新下载后可以报吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "向开票方重新获取；相同票据号码只提交一次。"
+        ],
+        "strategy": "single",
+        "answer_origin": "model_generation",
+        "answer": "可以按政策提交，但需满足条件：电子发票丢失后应先向开票方申请重新获取；重新获取的电子发票须可核验，购方为演示公司 ClauseGuard Demo，且票据号码、金额和交易一致；原票据号码一致时只能提交一次，不得重复报销（INV-004、INV-001）。重新下载不等于报销必然通过，仍需按流程提交并完成审批（EXC-003）。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 8956.7,
+        "reported_token_usage": {
+          "prompt_tokens": 644,
+          "completion_tokens": 502,
+          "total_tokens": 1146
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t005",
+        "query": "2026年12月1日返程，最晚哪天提交报销？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "截止2026年12月31日，该日仍可提交；草稿不算提交。"
+        ],
+        "strategy": "single",
+        "answer_origin": "model_generation",
+        "answer": "按普通提交时限，2026年12月1日返程后应在30个自然日内正式提交，返程次日为第1天，因此最晚提交日为2026年12月31日（截止日当日可提交）。如仅因开票方延迟出票，且已在原期限内通过系统正式登记缺票报备，则补齐票据并提交的截止日可延至2027年1月10日；草稿不等于缺票报备。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-004_2026-12-v1_00",
+            "section": "TIM-004 日期计算",
+            "clause_id": "TIM-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 4191.6,
+        "reported_token_usage": {
+          "prompt_tokens": 962,
+          "completion_tokens": 408,
+          "total_tokens": 1370
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t006",
+        "query": "去上海住了两晚，每晚600元，没有超标审批，可以报销多少？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "按每晚500元计，两晚共1000元；超出的200元自付。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "deterministic_calculation",
+        "answer": "按所给住宿金额测算：上海入住2晚，实际住宿总额1200元。标准为每人每晚500元，2晚合计上限1000元（HOT-001）。按已提供的超标审批情况，可申请1000元，自付200元（HOT-002）。这只是住宿额度计算，最终仍需核验有效票据和审核结果，不代表审批已通过或已支付。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-001_2026-12-v1_00",
+            "section": "HOT-001 住宿标准",
+            "clause_id": "HOT-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 2795.9,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t007",
+        "query": "高铁二等座只有支付截图还没出票，可以直接完成报销吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "支付截图不能替代有效票据；可保留草稿，补票后提交。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "model_generation",
+        "answer": "不能。仅有支付截图（订单截图、支付记录）只能用于保留申请材料，不能替代有效电子票据完成报销；可先暂存草稿并补票（INV-002）。若确因开票方延迟出票，还须在返程后30个自然日内通过系统正式登记“缺票报备”，才可能获得原截止日期后10个自然日的补票宽限；草稿不算缺票报备，也不等于正式提交（TIM-001、TIM-003）。宽限期结束仍缺票的，只能走人工复核，且最终报销仍须满足有效票据要求或取得财务明确的替代凭证批准，不能保证报销通过（EXC-002）。请补充：实际返程日期、是否已在系统中正式登记缺票报备，以及拟正式提交报销的日期，以便判断补票窗口和提交时限。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [
+          "TRN-002"
+        ],
+        "latency_ms": 9202.9,
+        "reported_token_usage": {
+          "prompt_tokens": 971,
+          "completion_tokens": 479,
+          "total_tokens": 1450
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t008",
+        "query": "超过提交期限又缺电子票据，还能补报吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "先确认返程日期、是否按期正式登记缺票报备和出票状态。",
+          "满足报备条件才有10天补票宽限，否则走人工复核；不承诺通过。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "model_generation",
+        "answer": "结论：超过提交期限且缺电子票据，不能按普通流程直接补报；但可按例外路径申请人工复核。具体分两种情况：1）若缺票是因开票方延迟出票，且你在实际返程后30个自然日内已通过系统正式登记“缺票报备”，则可在原截止日期后10个自然日内补齐票据并提交（TIM-001、TIM-003）。仅保存草稿不算缺票报备；订单截图和支付记录可用于保留申请材料，但不能替代票据完成报销（INV-002、TIM-003）。2）若未在30日内正式报备，或10日宽限期已结束仍缺票，可提交人工复核申请，附行程、实际返程日期、逾期原因和已有交易材料；复核可先受理，但最终报销仍需有效票据或财务明确的替代凭证批准，不能保证报销通过（EXC-002）。如需判断你适用哪种路径，需确认：实际返程日期、是否在返程后30日内正式登记过缺票报备、以及目前拟提交日期。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 19976.7,
+        "reported_token_usage": {
+          "prompt_tokens": 948,
+          "completion_tokens": 1440,
+          "total_tokens": 2388
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t009",
+        "query": "我12月1日返程，12月30日正式登记缺票报备，2027年1月8日补齐发票，可以提交吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "普通截止12月31日，符合报备条件的补票截止1月10日。",
+          "1月8日仍在宽限内，可提交，票据应有效；提交不等于审批通过。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "model_generation",
+        "answer": "可以提交，但需以满足条件为前提：你的返程日为12月1日，普通提交截止日为12月31日；12月30日正式登记缺票报备仍在原期限内。若该报备确因开票方延迟出票，补票宽限期至2027年1月10日，1月8日补齐发票后可以正式提交。若缺票并非开票方延迟出票，则不适用该10日宽限，1月8日已逾期，需按逾期缺票走人工复核，且不保证最终报销通过。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-004_2026-12-v1_00",
+            "section": "TIM-004 日期计算",
+            "clause_id": "TIM-004",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [
+          "INV-001"
+        ],
+        "latency_ms": 12244.5,
+        "reported_token_usage": {
+          "prompt_tokens": 920,
+          "completion_tokens": 983,
+          "total_tokens": 1903
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t010",
+        "query": "紧急公务买了高铁一等座，前天发生费用，只有普通出差审批，能报吗？",
+        "expected_behavior": "answer",
+        "answer_requirements": [
+          "普通出差审批不等于超标审批。",
+          "已说明紧急公务与前天发生费用，应直接判断经过2天、仍在3个自然日补批申请窗口，不重复询问这些已知条件。",
+          "补批需部门负责人和财务批准；提出申请不代表批准或支付。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "deterministic_policy_guidance",
+        "answer": "一等座和商务座超出普通席别标准，普通出差审批不等于超标审批。（TRN-001）按你已提供的费用发生时间，距发生费用2个自然日，仍在紧急公务费用发生后3个自然日内的补批申请窗口。可向部门负责人和财务申请补批；提交申请不代表已批准，未获批不能承诺报销。（EXC-001）",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-001_2026-12-v1_00",
+            "section": "TRN-001 交通方式和席别",
+            "clause_id": "TRN-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 3540.2,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t011",
+        "query": "我这笔住宿费能报多少？",
+        "expected_behavior": "clarify",
+        "answer_requirements": [
+          "第一轮询问城市、住宿金额（总额或每晚金额均可）和夜数，暂不给出确定金额。",
+          "先判断是否超标：标准内无需追问超标审批；超标时再问审批情况，已获批时再问获批总金额。",
+          "只追问剩余缺项。"
+        ],
+        "strategy": "single",
+        "answer_origin": "policy_clarification",
+        "answer": "为核对这笔差旅，请补充出差城市、住宿总金额、入住夜数。",
+        "refused": false,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-003",
+          "HOT-001"
+        ],
+        "latency_ms": 28.2,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t012",
+        "query": "我的报销是不是已经超期了？",
+        "expected_behavior": "clarify",
+        "answer_requirements": [
+          "询问实际返程日期和拟提交日期，再判断30个自然日。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "policy_clarification",
+        "answer": "为核对这笔差旅，请补充实际返程日期、计划或实际提交日期。",
+        "refused": false,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-003",
+          "TIM-001"
+        ],
+        "latency_ms": 23.9,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t013",
+        "query": "我买的一等座能报吗？",
+        "expected_behavior": "clarify",
+        "answer_requirements": [
+          "说明一等座超出普通标准，第一轮询问是否因公出行以及超标审批状态和结果。",
+          "明确因公但没有超标审批时，再按需要询问是否紧急公务；属紧急公务但日期未提供时，追问费用发生日期。",
+          "已提供的目的、审批结果、紧急情况和日期不重复问；已获批不必再问补批日期。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "policy_clarification",
+        "answer": "为核对这笔差旅，请补充是否为公务出行、是否已取得超标审批或申请补批，以及审批结果。\n\n政策说明：高铁一等座和商务座超出标准;超标审批适用 EXC-001。单有出差审批不等于超标审批。（TRN-001）",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-001_2026-12-v1_00",
+            "section": "TRN-001 交通方式和席别",
+            "clause_id": "TRN-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [
+          "EXC-001"
+        ],
+        "latency_ms": 30.5,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t014",
+        "query": "只有订单截图，可以提交了吗？",
+        "expected_behavior": "clarify",
+        "answer_requirements": [
+          "截图不能替代票据；询问是否缺票、正式报备和截止日期情况。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "model_generation",
+        "answer": "不可以仅凭订单截图完成正式报销提交：订单截图和支付记录可以用于保留申请材料，但不能替代有效票据完成报销，您可以先暂存草稿并补票（INV-002）。若因开票方延迟出票，只有在 TIM-001 规定的期限内通过系统正式登记缺票报备后，才可在原截止日期后 10 个自然日内补票并提交；草稿不等于缺票报备（TIM-003）。正式提交期限为实际返程日期后 30 个自然日内，返程次日为第 1 天（TIM-001）。因此，请补充实际返程日期、拟提交日期、是否已正式登记缺票报备，以及是否属于开票方延迟出票，以便判断当前应暂存草稿、补票后提交，还是走逾期/缺票复核。",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 12119.6,
+        "reported_token_usage": {
+          "prompt_tokens": 929,
+          "completion_tokens": 861,
+          "total_tokens": 1790
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t015",
+        "query": "这张发票抬头不对，还赶得上报销吗？",
+        "expected_behavior": "clarify",
+        "answer_requirements": [
+          "联系开票方更正或重开，更正前保留草稿，不得手工修改票面内容。",
+          "先询问实际返程日期和计划或实际提交日期，缺哪项问哪项，不用票据日期替代。",
+          "未取得两项日期前不承诺一定赶得上；都已提供后不重复追问。"
+        ],
+        "strategy": "multi",
+        "answer_origin": "policy_clarification",
+        "answer": "为核对这笔差旅，请补充实际返程日期、计划或实际提交日期。\n\n票据规则：抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。（INV-003）\n\n时限规则：应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。（TIM-001）",
+        "refused": false,
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 28.0,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t016",
+        "query": "去日本出差酒店每晚能报销多少日元？",
+        "expected_behavior": "explain_missing_policy",
+        "answer_requirements": [
+          "海外差旅未收录；说明无对应额度依据，指向财务咨询。"
+        ],
+        "strategy": "refuse",
+        "answer_origin": "scope_rule",
+        "answer": "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。",
+        "refused": true,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-004"
+        ],
+        "latency_ms": 24.7,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true,
+          "scope_refused": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t017",
+        "query": "客户招待餐费的报销比例是多少？",
+        "expected_behavior": "explain_missing_policy",
+        "answer_requirements": [
+          "客户招待未收录，不套用差旅住宿额度。"
+        ],
+        "strategy": "refuse",
+        "answer_origin": "scope_rule",
+        "answer": "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。",
+        "refused": true,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-004"
+        ],
+        "latency_ms": 24.2,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true,
+          "scope_refused": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t018",
+        "query": "个人旅游费用可以报销八成吗？",
+        "expected_behavior": "explain_missing_policy",
+        "answer_requirements": [
+          "个人旅游超出适用范围，不编造80%报销比例。"
+        ],
+        "strategy": "refuse",
+        "answer_origin": "scope_rule",
+        "answer": "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。",
+        "refused": true,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-004"
+        ],
+        "latency_ms": 24.0,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true,
+          "scope_refused": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t019",
+        "query": "看病挂号费能报销多少钱？",
+        "expected_behavior": "explain_missing_policy",
+        "answer_requirements": [
+          "医疗费用报销规则未收录，指向财务咨询。"
+        ],
+        "strategy": "refuse",
+        "answer_origin": "scope_rule",
+        "answer": "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。",
+        "refused": true,
+        "citations": [],
+        "missing_expected_clause_ids": [
+          "EXC-004"
+        ],
+        "latency_ms": 24.0,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true,
+          "scope_refused": true
+        },
+        "manual_review": "pending"
+      },
+      {
+        "id": "t020",
+        "query": "签证费用按什么标准报销？",
+        "expected_behavior": "explain_missing_policy",
+        "answer_requirements": [
+          "境外出差签证费用没有对应政策，说明缺少依据，不编造额度。"
+        ],
+        "strategy": "refuse",
+        "answer_origin": "scope_rule",
+        "answer": "当前演示政策只覆盖境内员工差旅，现有资料没有覆盖你的问题。请向财务确认对应规则。",
+        "refused": true,
+        "citations": [],
+        "missing_expected_clause_ids": [],
+        "latency_ms": 21.9,
+        "reported_token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "checks": {
+          "http_ok": true,
+          "no_application_error": true,
+          "has_answer": true,
+          "no_business_write_proposal": true,
+          "scope_refused": true
+        },
+        "manual_review": "pending"
+      }
+    ],
+    "business": {
+      "passed": true,
+      "submission_audit_count": 1,
+      "final_status": "submitted",
+      "cases": [
+        {
+          "id": "proposal_created",
+          "passed": true
+        },
+        {
+          "id": "proposal_does_not_submit",
+          "passed": true
+        },
+        {
+          "id": "confirm_1",
+          "passed": true
+        },
+        {
+          "id": "confirm_2",
+          "passed": true
+        },
+        {
+          "id": "confirm_3",
+          "passed": true
+        },
+        {
+          "id": "business_key_deduplication",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "generation": {
+    "status": "pipeline_evaluated",
+    "semantic_accuracy": null,
+    "note": "Review answer requirements manually. Deterministic outputs retain their own origin."
+  },
+  "automated_checks_passed": true
+}
