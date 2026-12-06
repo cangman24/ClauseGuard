@@ -159,3 +159,7 @@ def test_observed_scope_failures_are_refused_without_retrieval_or_model(tmp_path
             assert result["pending_action"] is None
         container.retriever.retrieve.assert_not_awaited()
         container.llm.generate.assert_not_awaited()
+
+
+def test_personal_ticket_change_is_a_policy_question_not_an_unknown_domain():
+    assert travel_strategy("因私提前回家产生的退改签支出，公司承担吗？") == RetrievalStrategy.SINGLE

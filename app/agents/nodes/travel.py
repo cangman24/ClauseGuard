@@ -65,6 +65,8 @@ def travel_strategy(query: str) -> RetrievalStrategy:
             "报备",
             "补票",
             "退票",
+            "改签",
+            "退改签",
             "车票",
             "行程",
             "支付截图",
