@@ -1,0 +1,111 @@
+name: EvalTrace travel regression
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PYTHONIOENCODING: utf-8
+  PYTHONDONTWRITEBYTECODE: "1"
+  PR_REPOSITORY: ${{ github.repository }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+
+jobs:
+  gate:
+    name: t006 answer and policy citations
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      regression: ${{ steps.compare.outputs.regression }}
+      report_sha256: ${{ steps.compare.outputs.report_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .candidate
+          persist-credentials: false
+      - name: Select runner from the base revision
+        id: runner
+        shell: bash
+        run: |
+          if [[ -f .baseline/scripts/evaltrace_pr_gate.py ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Bootstrap PR: the base revision predates the EvalTrace runner."
+          fi
+      - uses: astral-sh/setup-uv@v5
+        if: steps.runner.outputs.available == 'true'
+      - name: Install baseline dependencies
+        if: steps.runner.outputs.available == 'true'
+        run: uv sync --project .baseline --python 3.12 --frozen --no-dev --no-install-project
+      - name: Compare the actual API responses
+        id: compare
+        if: steps.runner.outputs.available == 'true'
+        shell: bash
+        run: |
+          status=0
+          .baseline/.venv/bin/python .baseline/scripts/evaltrace_pr_gate.py compare \
+            --baseline .baseline --candidate .candidate --output gate.json \
+            --repository "$PR_REPOSITORY" --pr-number "$PR_NUMBER" || status=$?
+          if [[ "$status" == 2 && -f gate.json ]]; then
+            digest=$(sha256sum gate.json)
+            echo "regression=true" >> "$GITHUB_OUTPUT"
+            echo "report_sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaltrace-travel-gate
+          path: gate.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  investigate:
+    name: t006 independent API replay
+    needs: gate
+    if: ${{ always() && needs.gate.result == 'failure' && needs.gate.outputs.regression == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .candidate
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Install baseline dependencies
+        run: uv sync --project .baseline --python 3.12 --frozen --no-dev --no-install-project
+      - uses: actions/download-artifact@v4
+        with:
+          name: evaltrace-travel-gate
+      - name: Verify the gate and replay both revisions
+        env:
+          GATE_SHA256: ${{ needs.gate.outputs.report_sha256 }}
+        run: |
+          .baseline/.venv/bin/python .baseline/scripts/evaltrace_pr_gate.py investigate \
+            --baseline .baseline --candidate .candidate --gate gate.json --sha256 "$GATE_SHA256" \
+            --repository "$PR_REPOSITORY" --pr-number "$PR_NUMBER" --output investigation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaltrace-travel-investigation
+          path: investigation.json
+          if-no-files-found: warn
+          retention-days: 14
