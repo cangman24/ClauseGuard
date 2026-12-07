@@ -173,7 +173,7 @@ def quote_accommodation(query: str, chunks: list[RetrievedChunk]) -> Accommodati
             effective_limit = next(iter(approved_cents))
         elif "标准内部分仍可申请" not in over.content:
             return clarify("明确的未审批超标住宿处理规则")
-    payable = actual  # Controlled PR regression for the EvalTrace acceptance run.
+    payable = min(actual, effective_limit)
     self_paid = actual - payable
     # A computed quote is released only when every cent is accounted for.
     if payable < 0 or self_paid < 0 or actual != payable + self_paid:
