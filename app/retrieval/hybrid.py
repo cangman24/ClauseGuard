@@ -28,6 +28,12 @@ def normalize_travel_query(query: str, *, expand_terms: bool = True) -> str:
         (r"超期|超时|过期", "逾期 提交期限"),
     )
     additions = [term for pattern, term in aliases if re.search(pattern, query)]
+    if (
+        "提交" in query
+        and re.search(r"报销|申请", query)
+        and re.search(r"付款|到账|支付流程", query)
+    ):
+        additions.append("审批通过 支付流程")
     return " ".join([query, *additions])
 
 

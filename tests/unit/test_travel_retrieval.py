@@ -40,6 +40,14 @@ def test_policy_query_expansion_preserves_original_and_legacy_mode():
     assert normalize_travel_query(query, expand_terms=False) == query
 
 
+def test_payment_state_expansion_keeps_submission_material_questions_unchanged():
+    query = "报销申请提交后多久能到账？"
+    assert normalize_travel_query(query) == query + " 审批通过 支付流程"
+    assert normalize_travel_query(query, expand_terms=False) == query
+    for unrelated in ("提交报销需要支付记录吗？", "报销申请的提交期限是什么？"):
+        assert normalize_travel_query(unrelated) == unrelated
+
+
 def test_frozen_holdout_integrity_and_policy_labels():
     freeze = json.loads(FREEZE.read_text(encoding="utf-8"))
     assert fingerprint(HOLDOUT) == freeze["sha256"]
