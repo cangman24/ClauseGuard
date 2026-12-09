@@ -106,3 +106,34 @@ def test_policy_references_keep_versions_split_clauses_and_terminate_cycles():
     ]
     assert all(item.policy_version == "v1" for item in result)
     assert all(item.source == "hybrid" for item in corpus)
+
+
+def test_reference_expansion_preserves_ranked_primary_evidence_within_the_same_budget():
+    def chunk(identity, content):
+        return RetrievedChunk(
+            chunk_id=identity,
+            document_id="travel",
+            title="policy",
+            score=1.0,
+            content=content,
+            clause_id=identity,
+            policy_version="v1",
+        )
+
+    primary = [
+        chunk("EXC-003", "材料状态"),
+        chunk("TRN-002", "见 INV-001"),
+        chunk("TIM-003", "见 TIM-001 和 EXC-002"),
+        chunk("TIM-002", "见 EXC-002"),
+        chunk("INV-003", "联系开票方更正或重开"),
+    ]
+    refs = [
+        chunk("INV-001", "有效票据"),
+        chunk("TIM-001", "提交期限"),
+        chunk("EXC-002", "人工复核"),
+    ]
+    retriever = HybridRetriever(BM25Retriever(primary + refs), Mock(), rrf_k=60)
+    result = retriever.expand_clause_references(primary, limit=6, preserve_primary=True)
+    assert [item.chunk_id for item in result[:5]] == [item.chunk_id for item in primary]
+    assert len(result) == 6
+    assert result[-1].clause_id == "INV-001"

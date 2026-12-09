@@ -141,7 +141,7 @@ uv run --no-sync python -m eval.runner --profile travel --task all
 
 ## 提交状态与票据邻近问题回归
 
-差旅搜索文本可补充政策词汇；单轮及多跳精排、证据充分性判断使用未补词的原始问题。保持既有候选和六段上下文上限，减少搜索补词对证据排序的干扰。复现已观察回归：
+差旅搜索文本可补充政策词汇；单轮保留显式精排主证据，多跳精排及证据充分性判断使用未补词的原始问题。保持既有候选和六段上下文上限，减少搜索补词对证据排序的干扰。复现已观察回归：
 
 ```powershell
 .venv/Scripts/python.exe -m pytest tests/e2e/test_context_question.py -q -rxX
