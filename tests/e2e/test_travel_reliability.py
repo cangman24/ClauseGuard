@@ -80,3 +80,15 @@ def test_submission_does_not_establish_payment_approval(client, query):
     )
     assert "提交申请和审批通过为不同状态" in result["answer"]
     assert "只有审批通过后才能进入支付流程" in result["answer"]
+
+
+def test_invoice_correction_survives_payment_vocabulary_and_reference_expansion(client):
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "准备提交报销，付款凭证的发票抬头错了该怎么处理？"},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert "INV-003" in {item["clause_id"] for item in result["citations"]}
+    assert "联系开票方更正或重开" in result["answer"]
+    assert "不得手工修改票面内容" in result["answer"]

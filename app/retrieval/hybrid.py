@@ -111,7 +111,7 @@ class HybridRetriever:
     def expand_clause_references(
         self, chunks: list[RetrievedChunk], *, limit: int = 6, max_depth: int = 2
     ) -> list[RetrievedChunk]:
-        """Follow bounded policy references before adding lower-ranked evidence."""
+        """Keep ranked primary evidence, then add references within the same budget."""
         pending = [(chunk, 0) for chunk in chunks]
         seen: set[str] = set()
         expanded: list[RetrievedChunk] = []
@@ -131,5 +131,5 @@ class HybridRetriever:
                 ):
                     referenced.source = "policy-reference"
                     resolved.append((referenced, depth + 1))
-            pending[0:0] = resolved
+            pending.extend(resolved)
         return expanded
