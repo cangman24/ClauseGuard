@@ -114,6 +114,7 @@ def test_reference_expansion_preserves_ranked_primary_evidence_within_the_same_b
             chunk_id=identity,
             document_id="travel",
             title="policy",
+            score=1.0,
             content=content,
             clause_id=identity,
             policy_version="v1",
@@ -132,7 +133,7 @@ def test_reference_expansion_preserves_ranked_primary_evidence_within_the_same_b
         chunk("EXC-002", "人工复核"),
     ]
     retriever = HybridRetriever(BM25Retriever(primary + refs), Mock(), rrf_k=60)
-    result = retriever.expand_clause_references(primary, limit=6)
+    result = retriever.expand_clause_references(primary, limit=6, preserve_primary=True)
     assert [item.chunk_id for item in result[:5]] == [item.chunk_id for item in primary]
     assert len(result) == 6
     assert result[-1].clause_id == "INV-001"

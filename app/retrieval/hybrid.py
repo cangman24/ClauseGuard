@@ -109,9 +109,14 @@ class HybridRetriever:
         return prioritize(chunks, selected, limit) if selected else chunks
 
     def expand_clause_references(
-        self, chunks: list[RetrievedChunk], *, limit: int = 6, max_depth: int = 2
+        self,
+        chunks: list[RetrievedChunk],
+        *,
+        limit: int = 6,
+        max_depth: int = 2,
+        preserve_primary: bool = False,
     ) -> list[RetrievedChunk]:
-        """Keep ranked primary evidence, then add references within the same budget."""
+        """Optionally protect reranked primary evidence before following references."""
         pending = [(chunk, 0) for chunk in chunks]
         seen: set[str] = set()
         expanded: list[RetrievedChunk] = []
@@ -131,5 +136,8 @@ class HybridRetriever:
                 ):
                     referenced.source = "policy-reference"
                     resolved.append((referenced, depth + 1))
-            pending.extend(resolved)
+            if preserve_primary:
+                pending.extend(resolved)
+            else:
+                pending[0:0] = resolved
         return expanded
