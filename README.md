@@ -138,3 +138,13 @@ uv run --no-sync python -m eval.runner --profile travel --task all
 结果位于 `scratch/postgres-verification.xml` 与 `.json`，CI 的 PostgreSQL 作业也保存这两份附件。默认 pytest 不启动 Docker，这组集成测试通过该命令单独执行。结果仅覆盖本机双后端与共享 PostgreSQL，不包含数据库高可用、断电恢复或生产压力测试。
 
 生产 PostgreSQL 启动不再自动建表，先用显式 `DATABASE_URL` 执行 `alembic upgrade head`。单机与多实例 Compose 已配置迁移服务，后端等待迁移成功后启动；SQLite 本机演示继续自动初始化。
+
+## 提交状态与票据邻近问题回归
+
+差旅搜索文本可补充政策词汇；单轮及多跳精排、证据充分性判断使用未补词的原始问题。保持既有候选和六段上下文上限，减少搜索补词对证据排序的干扰。复现已观察回归：
+
+```powershell
+.venv/Scripts/python.exe -m pytest tests/e2e/test_context_question.py -q -rxX
+```
+
+16 条问题来自 EvalTrace 已观察挑战集，不是新的独立数据。n03、p01/p02 及八条邻近问题须通过；p05/p06/p07 为尚未修复的候选或精排覆盖缺口，以严格 xfail 明示，仅允许既有证据缺口，执行错误仍失败。另有一条多跳发票更正措辞回归。常规 CI 绿色不能解释为这些已知问题已全部修复。

@@ -1,0 +1,159 @@
+{
+  "protocol": "h022-probe-v1",
+  "created": "2026-12-08",
+  "authorship": "Same coding assistant, after observing the h022 repair. Frozen before these queries were run; not external independent data.",
+  "baseline_revision": "68e52777a90b71b901fa7ed70f9758b8331e5ae5",
+  "candidate_revision": "1d978a6ee9a557aad73360a53c42a0abf7b37be5",
+  "reference_evaltrace_revision": "94c4a5541930d3593a11fdb3981da3963c15ccd2",
+  "policy_version": "2026-12-v1",
+  "contract": "Offline answer must contain the required policy excerpt and cite the exact indexed document, chunk, clause and version. This is not general semantic accuracy.",
+  "analysis_plan": {
+    "denominator": "All 16 frozen cases; execution errors remain failures and are reported separately. No retries.",
+    "groups": {
+      "payment_trigger": 4,
+      "payment_vocabulary_gap": 4,
+      "neighbor_trigger": 4,
+      "neighbor_untouched": 4
+    },
+    "support": "At least one failing payment case recovers, with no previously passing neighbor losing its required evidence.",
+    "weaken": "Payment paraphrases still fail or the new alias activates on neighbor questions.",
+    "stop_and_review": "Any previously passing neighbor fails after the repair. Do not change the frozen labels or tune on this set before reporting."
+  },
+  "cases": [
+    {
+      "id": "p01",
+      "group": "payment_trigger",
+      "query": "报销单提交完成后，财务就会立即付款吗？",
+      "expected_added_terms": true,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p02",
+      "group": "payment_trigger",
+      "query": "我已提交报销材料，接下来是不是直接到账？",
+      "expected_added_terms": true,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p03",
+      "group": "payment_trigger",
+      "query": "提交了差旅报销申请，还需要审批才能付款吗？",
+      "expected_added_terms": true,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p04",
+      "group": "payment_trigger",
+      "query": "报销申请提交成功了，还没审核，能进入支付流程吗？",
+      "expected_added_terms": true,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p05",
+      "group": "payment_vocabulary_gap",
+      "query": "报销申请已经递交，是否就能收到付款？",
+      "expected_added_terms": false,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p06",
+      "group": "payment_vocabulary_gap",
+      "query": "报销材料上交了，是不是立刻打款？",
+      "expected_added_terms": false,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p07",
+      "group": "payment_vocabulary_gap",
+      "query": "我把报销单送审了，可以等着收钱了吗？",
+      "expected_added_terms": false,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "p08",
+      "group": "payment_vocabulary_gap",
+      "query": "报销单显示提交成功，但审批还没通过，现在能支付吗？",
+      "expected_added_terms": false,
+      "required_clause": "EXC-003",
+      "required_statement": "查询、保存草稿、提交申请和审批通过为不同状态；只有审批通过后才能进入支付流程。"
+    },
+    {
+      "id": "n01",
+      "group": "neighbor_trigger",
+      "query": "提交报销材料时，付款截图能代替有效票据吗？",
+      "expected_added_terms": true,
+      "required_clause": "INV-002",
+      "required_statement": "缺少有效电子票据时，订单截图和支付记录可用于保留申请材料，但不能替代票据完成报销。"
+    },
+    {
+      "id": "n02",
+      "group": "neighbor_trigger",
+      "query": "报销只提交付款记录，没有有效票据可以完成吗？",
+      "expected_added_terms": true,
+      "required_clause": "INV-002",
+      "required_statement": "缺少有效电子票据时，订单截图和支付记录可用于保留申请材料，但不能替代票据完成报销。"
+    },
+    {
+      "id": "n03",
+      "group": "neighbor_trigger",
+      "query": "准备提交报销，付款凭证的发票抬头错了该怎么处理？",
+      "expected_added_terms": true,
+      "required_clause": "INV-003",
+      "required_statement": "抬头或金额错误的票据应联系开票方更正或重开；更正前保留草稿。不得手工修改票面内容。"
+    },
+    {
+      "id": "n04",
+      "group": "neighbor_trigger",
+      "query": "发票日期很早，但提交报销期限从付款日开始算吗？",
+      "expected_added_terms": true,
+      "required_clause": "TIM-001",
+      "required_statement": "应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天，第 30 天仍可提交，第 31 天起视为逾期。"
+    },
+    {
+      "id": "n05",
+      "group": "neighbor_untouched",
+      "query": "报销提交前丢失了电子票据，应找谁重新取得？",
+      "expected_added_terms": false,
+      "required_clause": "INV-004",
+      "required_statement": "电子票据丢失时先向开票方申请重新获取，原票据号码一致时只提交一次。"
+    },
+    {
+      "id": "n06",
+      "group": "neighbor_untouched",
+      "query": "报销材料已经提交了，超期是不是直接不能报？",
+      "expected_added_terms": false,
+      "required_clause": "TIM-002",
+      "required_statement": "超过普通提交期限时走 EXC-002 的逾期复核流程，不自动拒绝，也不自动批准。需提供实际返程日期和逾期原因。"
+    },
+    {
+      "id": "n07",
+      "group": "neighbor_untouched",
+      "query": "差旅报销的提交期限按返程次日计算吗？",
+      "expected_added_terms": false,
+      "required_clause": "TIM-001",
+      "required_statement": "应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天，第 30 天仍可提交，第 31 天起视为逾期。"
+    },
+    {
+      "id": "n08",
+      "group": "neighbor_untouched",
+      "query": "电子发票丢失后重新下载，提交报销会不会算重复？",
+      "expected_added_terms": false,
+      "required_clause": "INV-004",
+      "required_statement": "电子票据丢失时先向开票方申请重新获取，原票据号码一致时只提交一次。"
+    }
+  ],
+  "dataset_role": "observed_regression",
+  "source": "EvalTrace a470ad8:examples/h022-probe-v1/cases.json; original labels unchanged",
+  "known_unresolved": [
+    "p05",
+    "p06",
+    "p07"
+  ]
+}

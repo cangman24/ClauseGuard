@@ -46,6 +46,7 @@ class SelfRAGLoop:
         query: str,
         *,
         top_k: int,
+        question: str | None = None,
     ) -> list[RetrievedChunk]:
         accumulated: dict[str, RetrievedChunk] = {}
         current_query = query
@@ -61,11 +62,13 @@ class SelfRAGLoop:
                 for candidate in await self._retriever.retrieve(search_query, top_k=top_k):
                     candidates_by_id.setdefault(candidate.chunk_id, candidate)
             reranked = await self._reranker.rerank(
-                query, list(candidates_by_id.values()), top_n=self._settings.rerank_top_n
+                question or query,
+                list(candidates_by_id.values()),
+                top_n=self._settings.rerank_top_n,
             )
             for chunk in reranked:
                 accumulated[chunk.chunk_id] = chunk
-            grade = await self._grade(query, list(accumulated.values()))
+            grade = await self._grade(question or query, list(accumulated.values()))
             if grade.sufficient:
                 break
             missing = grade.missing_aspect or "more specific policy conditions"
