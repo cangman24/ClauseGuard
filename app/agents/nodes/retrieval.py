@@ -37,6 +37,7 @@ async def retrieval_node(
     )
     if settings.assistant_domain == "travel":
         top_k = max(top_k, settings.retrieval_top_k_complex)
+    reranked = False
     if strategy == RetrievalStrategy.MULTI and not state.get("travel_missing_fields"):
         chunks = await self_rag.retrieve(query, top_k=top_k)
         rewritten = [query]
@@ -48,8 +49,9 @@ async def retrieval_node(
             for candidate in await retriever.retrieve(search_query, top_k=top_k):
                 by_id.setdefault(candidate.chunk_id, candidate)
         chunks = await reranker.rerank(query, list(by_id.values()), top_n=settings.rerank_top_n)
+        reranked = True
     if settings.assistant_domain == "travel":
-        chunks = retriever.expand_clause_references(chunks, limit=6)
+        chunks = retriever.expand_clause_references(chunks, limit=6, preserve_primary=reranked)
     latency = state.get("latency") or LatencyBreakdown()
     latency.retrieval_ms = (time.perf_counter() - started) * 1000
     return {"retrieved_chunks": chunks, "rewritten_queries": rewritten, "latency": latency}
