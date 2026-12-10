@@ -1,0 +1,1935 @@
+{
+  "source_commit": "f48d964a0ef73b7bc43960fd9878e68f60f3e39e",
+  "working_tree_dirty": false,
+  "evaluation_role": "observed_regression_after_first_failure",
+  "model_requests": 0,
+  "attempts": 24,
+  "retries": 0,
+  "passed": 22,
+  "unresolved": [
+    "p06",
+    "p07"
+  ],
+  "rows": [
+    {
+      "id": "p01",
+      "query": "报销单提交完成后，财务就会立即付款吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_e8825c44c7e54f2cb6ed15d947a1cc18",
+        "trace_id": "tr_6bc416dd8e634d408f8364d2efd2ced9",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.4355001039803028,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 25.90389968827367
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p02",
+      "query": "我已提交报销材料，接下来是不是直接到账？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。",
+        "session_id": "sess_9f89655dab9b427d90e2b543b8a50306",
+        "trace_id": "tr_834fb86c065840e2a318843b0d5e3ef0",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9245998226106167,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 12.096299789845943
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p03",
+      "query": "提交了差旅报销申请，还需要审批才能付款吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。",
+        "session_id": "sess_229bc62ac7904062a1529b34873ca3ed",
+        "trace_id": "tr_7f0248bf15264aab826ee27a1c922e44",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.8870000019669533,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.6396000161767
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p04",
+      "query": "报销申请提交成功了，还没审核，能进入支付流程吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_9f244eb145be4ab38671f98f46803184",
+        "trace_id": "tr_94548ee0719849c2a5708db35cfd9706",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9417999535799026,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.146299868822098
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p05",
+      "query": "报销申请已经递交，是否就能收到付款？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_ce3e807f398742ad849b8b9922b1c01a",
+        "trace_id": "tr_4cf8ea7a46e2440888f6637d7053a9da",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9516999125480652,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.443500269204378
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p06",
+      "query": "报销材料上交了，是不是立刻打款？",
+      "passed": false,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【TRN-004】\n> 条款版本:2026-12-v1。出差期间与公务有关的市内交通可按实际金额报销,需记录起终点、日期和公务用途,并提供票据。机场接送可按本条报销;日常上下班通勤不报销。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。",
+        "session_id": "sess_419fca58bf24424cadb85303fd862ef0",
+        "trace_id": "tr_9ec1d6d97d2843a880b113fbd02d3996",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-004_2026-12-v1_00",
+            "section": "TRN-004 市内交通",
+            "clause_id": "TRN-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.8852998726069927,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.786799903959036
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p07",
+      "query": "我把报销单送审了，可以等着收钱了吗？",
+      "passed": false,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【TRN-001】\n> 条款版本:2026-12-v1。员工因公出差可报销高铁二等座、普通列车硬座或硬卧、飞机经济舱。高铁一等座和商务座超出标准;超标审批适用 EXC-001。单有出差审批不等于超标审批。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TRN-004】\n> 条款版本:2026-12-v1。出差期间与公务有关的市内交通可按实际金额报销,需记录起终点、日期和公务用途,并提供票据。机场接送可按本条报销;日常上下班通勤不报销。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。",
+        "session_id": "sess_00510a941c7c4b36821ee267e5584d42",
+        "trace_id": "tr_51478792d1674440b61aab9f8c07959f",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-001_2026-12-v1_00",
+            "section": "TRN-001 交通方式和席别",
+            "clause_id": "TRN-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-004_2026-12-v1_00",
+            "section": "TRN-004 市内交通",
+            "clause_id": "TRN-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9033000096678734,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.38099967688322
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "p08",
+      "query": "报销单显示提交成功，但审批还没通过，现在能支付吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_c848cbaa27ae44469a4fe8eb3ab4ce91",
+        "trace_id": "tr_1a9568b019764681a767afa5f67d0d66",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9974995627999306,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.532199896872044
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n01",
+      "query": "提交报销材料时，付款截图能代替有效票据吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_e5f31a55d1f941188eb83cbff45d3a60",
+        "trace_id": "tr_7461d47efa124c498873680a81ad5f39",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9766002185642719,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 15.57609997689724
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n02",
+      "query": "报销只提交付款记录，没有有效票据可以完成吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TRN-004】\n> 条款版本:2026-12-v1。出差期间与公务有关的市内交通可按实际金额报销,需记录起终点、日期和公务用途,并提供票据。机场接送可按本条报销;日常上下班通勤不报销。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_ea45670d3bb442c8aee91ed246e43a1e",
+        "trace_id": "tr_96dd6c33398644939f58ea747757963f",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-004_2026-12-v1_00",
+            "section": "TRN-004 市内交通",
+            "clause_id": "TRN-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9805001318454742,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.272000011056662
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n03",
+      "query": "准备提交报销，付款凭证的发票抬头错了该怎么处理？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【INV-001】\n> 条款版本:2026-12-v1。电子发票和电子行程单需可核验,购方为演示公司 ClauseGuard Demo;票据号码、金额和交易应一致。不得重复报销同一张票据。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。",
+        "session_id": "sess_b0371a61c0844e7685928ccfac57df12",
+        "trace_id": "tr_78a06aa39eaa47abb1ec1b17e8e7de32",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9656995534896851,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 12.857499998062849
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n04",
+      "query": "发票日期很早，但提交报销期限从付款日开始算吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。",
+        "session_id": "sess_5697d919d658442b80365ea7cf9ba1af",
+        "trace_id": "tr_832e65b92aa74f81811b727fc2b93fd3",
+        "intent": "faq_policy",
+        "complexity": "multi_hop",
+        "strategy": "multi",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.7765001393854618,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.647900126874447
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n05",
+      "query": "报销提交前丢失了电子票据，应找谁重新取得？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。\n\n【INV-001】\n> 条款版本:2026-12-v1。电子发票和电子行程单需可核验,购方为演示公司 ClauseGuard Demo;票据号码、金额和交易应一致。不得重复报销同一张票据。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。",
+        "session_id": "sess_a1002d7b1cf14c0bb169d6b4c6b23989",
+        "trace_id": "tr_46be9611e97e46f4b5bcabfb814d0568",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.1836998164653778,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.032300096005201
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n06",
+      "query": "报销材料已经提交了，超期是不是直接不能报？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。",
+        "session_id": "sess_a40810e18e254b16972eb071c343300e",
+        "trace_id": "tr_a22fa4a219514b2abf364a540e35b741",
+        "intent": "faq_policy",
+        "complexity": "multi_hop",
+        "strategy": "multi",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.366300042718649,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.160399626940489
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n07",
+      "query": "差旅报销的提交期限按返程次日计算吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。\n\n【TIM-004】\n> 条款版本:2026-12-v1。例:2026 年 12 月 1 日返程,普通截止日为 2026 年 12 月 31 日。符合 TIM-003 的补票截止日为 2027 年 1 月 10 日。日期均按中国标准时间的自然日计算,截止日当日可提交。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TRN-004】\n> 条款版本:2026-12-v1。出差期间与公务有关的市内交通可按实际金额报销,需记录起终点、日期和公务用途,并提供票据。机场接送可按本条报销;日常上下班通勤不报销。",
+        "session_id": "sess_b553ee7403c34b9a9ddb8b479b3e71cf",
+        "trace_id": "tr_977f264778b44474a447c8a3af1946f0",
+        "intent": "faq_policy",
+        "complexity": "multi_hop",
+        "strategy": "multi",
+        "citations": [
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-004_2026-12-v1_00",
+            "section": "TIM-004 日期计算",
+            "clause_id": "TIM-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-004_2026-12-v1_00",
+            "section": "TRN-004 市内交通",
+            "clause_id": "TRN-004",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.1435998603701591,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.501800131052732
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "n08",
+      "query": "电子发票丢失后重新下载，提交报销会不会算重复？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。\n\n【INV-001】\n> 条款版本:2026-12-v1。电子发票和电子行程单需可核验,购方为演示公司 ClauseGuard Demo;票据号码、金额和交易应一致。不得重复报销同一张票据。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_0f7edc76b5cc4c10adb57c0b74780e2a",
+        "trace_id": "tr_f5abf2ae1070437ea1893ff4652be9b0",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.8946000598371029,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 12.269199825823307
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v01",
+      "query": "报销申请递交之后，财务会马上付款吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。",
+        "session_id": "sess_251d1b783212437797edb73c96fa7641",
+        "trace_id": "tr_db9d60b5b1f54d34a45bf3e6b2d2e9bc",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.7794997654855251,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 11.841699946671724
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v02",
+      "query": "我把差旅报销申请递交给财务了，现在能收到付款吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。",
+        "session_id": "sess_5880cd62516748b2924f14654278967a",
+        "trace_id": "tr_8deec1deb049472b8f0e6f0db4e00ab0",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9086998179554939,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 12.782599776983261
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v03",
+      "query": "递交了报销申请，但审批没通过，可以进入支付流程吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。",
+        "session_id": "sess_4212edb9ac3040358f18cb210870da6d",
+        "trace_id": "tr_66a85246660e41c78b268ef049e79c5b",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9201997891068459,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.547299895435572
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v04",
+      "query": "递交报销时付款凭证的发票金额错了，怎么办？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【INV-001】\n> 条款版本:2026-12-v1。电子发票和电子行程单需可核验,购方为演示公司 ClauseGuard Demo;票据号码、金额和交易应一致。不得重复报销同一张票据。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_b9cfdba48f3244cd9a070d1da5075578",
+        "trace_id": "tr_d8ed3e0c7a8b4619b5a058f527465c84",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9876000694930553,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.061599969863892
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v05",
+      "query": "递交报销材料时，付款截图可以代替有效票据吗？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【HOT-003】\n> 条款版本:2026-12-v1。提交有效住宿票据、酒店住宿明细、支付证明和入住日期。票据需符合 INV-001;通过平台订房并不免除提供住宿明细。\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_b920f4125d8d4f4b8e1835458c88c257",
+        "trace_id": "tr_6bff0ba96faa472e80a703da9f0ede4f",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-003_2026-12-v1_00",
+            "section": "HOT-003 住宿材料",
+            "clause_id": "HOT-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.8984003216028214,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.144099783152342
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v06",
+      "query": "递交报销的期限按付款日期算还是实际返程日期算？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。\n\n【TIM-001】\n> 条款版本:2026-12-v1。应在实际返程日期之后 30 个自然日内正式提交报销申请。返程次日为第 1 天,第 30 天仍可提交,第 31 天起视为逾期。草稿不计为正式提交;票据日期不影响期限起点。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TIM-002】\n> 条款版本:2026-12-v1。超过普通提交期限时走 EXC-002 的逾期复核流程,不自动拒绝,也不自动批准。需提供实际返程日期和逾期原因。\n\n【TRN-004】\n> 条款版本:2026-12-v1。出差期间与公务有关的市内交通可按实际金额报销,需记录起终点、日期和公务用途,并提供票据。机场接送可按本条报销;日常上下班通勤不报销。",
+        "session_id": "sess_97b9a4e26f854807becce6e3fed301ed",
+        "trace_id": "tr_1a1b1dc8d5824e0bad005e75899c1217",
+        "intent": "faq_policy",
+        "complexity": "multi_hop",
+        "strategy": "multi",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-001_2026-12-v1_00",
+            "section": "TIM-001 普通提交期限",
+            "clause_id": "TIM-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-002_2026-12-v1_00",
+            "section": "TIM-002 逾期处理",
+            "clause_id": "TIM-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-004_2026-12-v1_00",
+            "section": "TRN-004 市内交通",
+            "clause_id": "TRN-004",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 1.2064999900758266,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 14.373100362718105
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v07",
+      "query": "报销递交前电子票据丢失，应该如何重新获取？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【INV-004】\n> 条款版本:2026-12-v1。电子票据丢失时先向开票方申请重新获取,原票据号码一致时只提交一次。纸质票据无法补开时,提交遗失说明和交易材料,由财务人工复核;不保证通过。\n\n【INV-001】\n> 条款版本:2026-12-v1。电子发票和电子行程单需可核验,购方为演示公司 ClauseGuard Demo;票据号码、金额和交易应一致。不得重复报销同一张票据。\n\n【TRN-002】\n> 条款版本:2026-12-v1。符合标准的交通费按实际支付金额报销,无统一固定金额上限。提交订单、支付证明和有效票据;电子票据要求见 INV-001。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【INV-003】\n> 条款版本:2026-12-v1。抬头或金额错误的票据应联系开票方更正或重开;更正前保留草稿。不得手工修改票面内容。票据日期本身不能替代实际返程日期计算提交期限,提交期限见 TIM-001。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。",
+        "session_id": "sess_db455e3ce35e42c7b3488fc9dd496e64",
+        "trace_id": "tr_cc25a3d2a3a1450480bcb0bc4e45a6e2",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-004_2026-12-v1_00",
+            "section": "INV-004 丢失票据",
+            "clause_id": "INV-004",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-001_2026-12-v1_00",
+            "section": "INV-001 有效电子票据",
+            "clause_id": "INV-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_transport_de27220e",
+            "title": "差旅交通报销政策",
+            "chunk_id": "travel_transport_de27220e_TRN-002_2026-12-v1_00",
+            "section": "TRN-002 实际金额与材料",
+            "clause_id": "TRN-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-003_2026-12-v1_00",
+            "section": "INV-003 票据错误",
+            "clause_id": "INV-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.8725998923182487,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.45099974423647
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "v08",
+      "query": "报销申请还未递交，是否已经审批通过可以付款？",
+      "passed": true,
+      "body": {
+        "answer": "当前未配置生成模型，以下是相关条款摘录，请结合适用条件核对：\n\n【EXC-003】\n> 条款版本:2026-12-v1。缺少城市、交通席别、金额、返程日期、票据状态或审批情况等影响判断的信息时,应先询问相关缺项。查询、保存草稿、提交申请和审批通过为不同状态;只有审批通过后才能进入支付流程。\n\n【HOT-002】\n> 条款版本:2026-12-v1。未取得 EXC-001 规定的超标审批时,超出住宿上限的部分由个人承担,标准内部分仍可申请。取得超标审批后,按获批金额与实际支付金额中的较低值报销。\n\n【INV-002】\n> 条款版本:2026-12-v1。缺少有效电子票据时,订单截图和支付记录可用于保留申请材料,但不能替代票据完成报销。可以暂存草稿并补票。提交期限和补票宽限见 TIM-003,逾期申请见 EXC-002。\n\n【EXC-001】\n> 条款版本:2026-12-v1。因公务需要超出交通席别或住宿标准时,应事前取得部门负责人和财务的超标审批,并注明项目、原因和获批金额或席别。紧急公务可在费用发生后 3 个自然日内申请补批;提交补批不代表已批准。\n\n【TIM-003】\n> 条款版本:2026-12-v1。仅因开票方延迟出票,且在 TIM-001 期限内通过系统正式登记了缺票报备的,可在原截止日期之后 10 个自然日内补齐票据并提交。草稿不是缺票报备;宽限期结束后仍未补齐的,走 EXC-002。\n\n【EXC-002】\n> 条款版本:2026-12-v1。逾期或补票宽限结束后仍缺票的,可提交人工复核申请,附行程、实际返程日期、逾期原因和已有交易材料。复核可先受理,最终报销仍需满足有效票据要求或取得财务明确的替代凭证批准;不得承诺必然报销。",
+        "session_id": "sess_260ee9a49b82408b8c85b692bcd4a4a5",
+        "trace_id": "tr_c65fd48022424fbb9ab9c4a549ef6fe9",
+        "intent": "faq_policy",
+        "complexity": "single_hop",
+        "strategy": "single",
+        "citations": [
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-003_2026-12-v1_00",
+            "section": "EXC-003 材料补充与状态",
+            "clause_id": "EXC-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_accommodation_8bc7694e",
+            "title": "差旅住宿报销政策",
+            "chunk_id": "travel_accommodation_8bc7694e_HOT-002_2026-12-v1_00",
+            "section": "HOT-002 超标住宿",
+            "clause_id": "HOT-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_invoices_591b731a",
+            "title": "差旅票据与凭证政策",
+            "chunk_id": "travel_invoices_591b731a_INV-002_2026-12-v1_00",
+            "section": "INV-002 缺失票据",
+            "clause_id": "INV-002",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-001_2026-12-v1_00",
+            "section": "EXC-001 超标审批",
+            "clause_id": "EXC-001",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_deadlines_a4e7bd44",
+            "title": "差旅报销提交时限政策",
+            "chunk_id": "travel_deadlines_a4e7bd44_TIM-003_2026-12-v1_00",
+            "section": "TIM-003 按期报备后的补票",
+            "clause_id": "TIM-003",
+            "policy_version": "2026-12-v1"
+          },
+          {
+            "document_id": "travel_exceptions_a484070e",
+            "title": "差旅例外与人工复核政策",
+            "chunk_id": "travel_exceptions_a484070e_EXC-002_2026-12-v1_00",
+            "section": "EXC-002 逾期与缺票复核",
+            "clause_id": "EXC-002",
+            "policy_version": "2026-12-v1"
+          }
+        ],
+        "pending_action": null,
+        "refused": false,
+        "error_code": null,
+        "token_usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "latency": {
+          "intent_ms": 0.0,
+          "routing_ms": 0.0,
+          "retrieval_ms": 0.9781001135706902,
+          "rerank_ms": 0.0,
+          "tool_ms": 0.0,
+          "llm_ms": 0.0,
+          "total_ms": 13.516600243747234
+        }
+      },
+      "status": 200
+    }
+  ]
+}
