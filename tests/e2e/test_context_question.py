@@ -121,3 +121,44 @@ def test_p05_observed_validation_regression(client, case):
         (c["document_id"], c["chunk_id"], c["clause_id"], c["policy_version"]) in valid
         for c in body["citations"]
     )
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param(
+            case,
+            id=case["id"],
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=KnownCoverageGap,
+                reason="Observed first-validation coverage gap",
+            )
+            if case["id"] in {"s02", "s03"}
+            else (),
+        )
+        for case in json.loads(
+            Path("eval/dataset/p06_section_validation_20261210.json").read_text(encoding="utf-8")
+        )["cases"]
+    ],
+)
+def test_p06_first_validation_observed_regression(client, case):
+    response = client.post("/api/v1/chat", json={"message": case["query"]})
+    body = response.json()
+    assert (
+        response.status_code == 200
+        and not body["refused"]
+        and not body["error_code"]
+        and body["pending_action"] is None
+    )
+    indexed = client.app.state.container.retriever._bm25.find_clause(
+        case["required_clause"], policy_version="2026-12-v1"
+    )
+    valid = {(c.document_id, c.chunk_id, c.clause_id, c.policy_version) for c in indexed}
+    ok = normalized(case["required_statement"]) in normalized(body["answer"]) and any(
+        (c["document_id"], c["chunk_id"], c["clause_id"], c["policy_version"]) in valid
+        for c in body["citations"]
+    )
+    if case["id"] in {"s02", "s03"} and not ok:
+        raise KnownCoverageGap("Observed status or accommodation materials gap")
+    assert ok
