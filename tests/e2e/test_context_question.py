@@ -94,3 +94,30 @@ def test_multihop_invoice_correction_uses_original_question(client):
     assert not body["refused"]
     assert "更正或重开" in body["answer"]
     assert any(c["clause_id"] == "INV-003" for c in body["citations"])
+
+
+@pytest.mark.parametrize(
+    "case",
+    json.loads(Path("eval/dataset/p05_validation_20261210.json").read_text(encoding="utf-8"))[
+        "cases"
+    ],
+    ids=lambda c: c["id"],
+)
+def test_p05_observed_validation_regression(client, case):
+    response = client.post("/api/v1/chat", json={"message": case["query"]})
+    body = response.json()
+    assert (
+        response.status_code == 200
+        and not body["refused"]
+        and not body["error_code"]
+        and body["pending_action"] is None
+    )
+    assert normalized(case["required_statement"]) in normalized(body["answer"])
+    indexed = client.app.state.container.retriever._bm25.find_clause(
+        case["required_clause"], policy_version="2026-12-v1"
+    )
+    valid = {(c.document_id, c.chunk_id, c.clause_id, c.policy_version) for c in indexed}
+    assert any(
+        (c["document_id"], c["chunk_id"], c["clause_id"], c["policy_version"]) in valid
+        for c in body["citations"]
+    )

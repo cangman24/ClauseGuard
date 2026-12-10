@@ -31,7 +31,7 @@ def normalize_travel_query(query: str, *, expand_terms: bool = True) -> str:
     if (
         re.search(r"提交|递交", query)
         and re.search(r"报销|申请", query)
-        and re.search(r"付款|到账|支付流程", query)
+        and re.search(r"付款(?!凭证|证明|截图|记录|日期|日|金额)|到账|支付流程", query)
     ):
         additions.append("审批通过 支付流程")
     return " ".join([query, *additions])
