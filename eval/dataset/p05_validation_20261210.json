@@ -1,0 +1,63 @@
+{
+  "role": "synthetic_targeted_validation",
+  "authorship": "Same assistant, after seeing p05, frozen before implementation; not externally independent.",
+  "source_commit": "f99adefa86e40a6974dfabddb1f4a47319ba8862",
+  "policy_hashes": {
+    "travel_accommodation.md": "5dff228f5bf266ce335981f4663bbbe34daf8d5351cbc950dda76df1d31f23ef",
+    "travel_deadlines.md": "3841eae41472dd298a5696f5daee48f3b2074ae2be34e480d6d73161a078206d",
+    "travel_exceptions.md": "5c16eaedbab30d7e390ccd1155dcd8eb3d748bb8d07183181ac265350c1424f0",
+    "travel_invoices.md": "0042cbd2b05e2b423d3f77f826da9fbca264925db4bb6321db9762239ba215e8",
+    "travel_transport.md": "d580f1a54796137b68d0594a4bc65637a7de0d7230a46b825fcee63e8141c550"
+  },
+  "contract": "Required excerpt and matching indexed clause/version, no error or write proposal; not semantic accuracy.",
+  "cases": [
+    {
+      "id": "v01",
+      "query": "报销申请递交之后，财务会马上付款吗？",
+      "required_clause": "EXC-003",
+      "required_statement": "只有审批通过后才能进入支付流程"
+    },
+    {
+      "id": "v02",
+      "query": "我把差旅报销申请递交给财务了，现在能收到付款吗？",
+      "required_clause": "EXC-003",
+      "required_statement": "提交申请和审批通过为不同状态"
+    },
+    {
+      "id": "v03",
+      "query": "递交了报销申请，但审批没通过，可以进入支付流程吗？",
+      "required_clause": "EXC-003",
+      "required_statement": "只有审批通过后才能进入支付流程"
+    },
+    {
+      "id": "v04",
+      "query": "递交报销时付款凭证的发票金额错了，怎么办？",
+      "required_clause": "INV-003",
+      "required_statement": "更正或重开"
+    },
+    {
+      "id": "v05",
+      "query": "递交报销材料时，付款截图可以代替有效票据吗？",
+      "required_clause": "INV-002",
+      "required_statement": "不能替代票据完成报销"
+    },
+    {
+      "id": "v06",
+      "query": "递交报销的期限按付款日期算还是实际返程日期算？",
+      "required_clause": "TIM-001",
+      "required_statement": "票据日期不影响期限起点"
+    },
+    {
+      "id": "v07",
+      "query": "报销递交前电子票据丢失，应该如何重新获取？",
+      "required_clause": "INV-004",
+      "required_statement": "向开票方申请重新获取"
+    },
+    {
+      "id": "v08",
+      "query": "报销申请还未递交，是否已经审批通过可以付款？",
+      "required_clause": "EXC-003",
+      "required_statement": "提交申请和审批通过为不同状态"
+    }
+  ]
+}

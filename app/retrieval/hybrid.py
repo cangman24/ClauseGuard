@@ -29,7 +29,7 @@ def normalize_travel_query(query: str, *, expand_terms: bool = True) -> str:
     )
     additions = [term for pattern, term in aliases if re.search(pattern, query)]
     if (
-        "提交" in query
+        re.search(r"提交|递交", query)
         and re.search(r"报销|申请", query)
         and re.search(r"付款|到账|支付流程", query)
     ):

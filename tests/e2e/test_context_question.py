@@ -15,6 +15,9 @@ SUITE = json.loads(
 )
 
 
+RESOLVED = {"p05"}
+
+
 class KnownCoverageGap(AssertionError):
     """A valid response lacks the known unresolved excerpt or citation."""
 
@@ -54,7 +57,7 @@ def client(tmp_path_factory):
                 raises=KnownCoverageGap,
                 reason="Known candidate/rerank coverage gap outside this fix",
             )
-            if case["id"] in SUITE["known_unresolved"]
+            if case["id"] in set(SUITE["known_unresolved"]) - RESOLVED
             else (),
         )
         for case in SUITE["cases"]
@@ -75,7 +78,9 @@ def test_observed_policy_excerpt_and_indexed_citation(client, case):
         for c in body["citations"]
     )
 
-    if case["id"] in SUITE["known_unresolved"] and not (statement_present and citation_present):
+    if case["id"] in set(SUITE["known_unresolved"]) - RESOLVED and not (
+        statement_present and citation_present
+    ):
         raise KnownCoverageGap("Previously observed policy excerpt/citation gap")
     assert statement_present and citation_present
 
