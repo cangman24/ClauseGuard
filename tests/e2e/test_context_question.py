@@ -15,7 +15,7 @@ SUITE = json.loads(
 )
 
 
-RESOLVED = {"p05"}
+RESOLVED = {"p05", "p06"}
 
 
 class KnownCoverageGap(AssertionError):

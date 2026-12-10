@@ -99,3 +99,14 @@ def test_single_policy_questions_keep_supporting_clause_citations(tmp_path, quer
         assert response.status_code == 200
         assert expected <= {c["clause_id"] for c in response.json()["citations"]}
         assert client.get("/api/v1/capabilities").json()["retriever"] == "bm25"
+
+
+@pytest.mark.parametrize("query", ["上交报销材料后是否立刻打款？", "报销申请提交后什么时候打款？"])
+def test_payment_action_aliases_add_policy_terms(query):
+    assert "审批通过 支付流程" in normalize_travel_query(query)
+
+
+@pytest.mark.parametrize("noun", ["凭证", "证明", "截图", "记录", "日期", "金额"])
+def test_payment_document_alias_does_not_add_payment_state(noun):
+    query = f"上交报销材料，打款{noun}需要更正吗？"
+    assert "审批通过 支付流程" not in normalize_travel_query(query)

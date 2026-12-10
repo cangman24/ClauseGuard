@@ -1,0 +1,51 @@
+{
+  "role": "synthetic_targeted_validation",
+  "authorship": "Same assistant after observing p06; frozen before the implementation, not external independent data.",
+  "source_commit": "2e97fee9a7e39e00a36dfdb5a28a6b836d2474dc",
+  "hypothesis": "Include existing clause section in reranker input without changing recall or evidence budgets.",
+  "policy_sha256": {
+    "travel_accommodation.md": "5dff228f5bf266ce335981f4663bbbe34daf8d5351cbc950dda76df1d31f23ef",
+    "travel_deadlines.md": "3841eae41472dd298a5696f5daee48f3b2074ae2be34e480d6d73161a078206d",
+    "travel_exceptions.md": "5c16eaedbab30d7e390ccd1155dcd8eb3d748bb8d07183181ac265350c1424f0",
+    "travel_invoices.md": "0042cbd2b05e2b423d3f77f826da9fbca264925db4bb6321db9762239ba215e8",
+    "travel_transport.md": "d580f1a54796137b68d0594a4bc65637a7de0d7230a46b825fcee63e8141c550"
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "query": "报销材料上交了，财务会直接打款吗？",
+      "required_clause": "EXC-003",
+      "required_statement": "只有审批通过后才能进入支付流程"
+    },
+    {
+      "id": "s02",
+      "query": "报销材料补充完成后是否就会打款，还要审批吗？",
+      "required_clause": "EXC-003",
+      "required_statement": "提交申请和审批通过为不同状态"
+    },
+    {
+      "id": "s03",
+      "query": "报销的住宿材料应该包含哪些明细？",
+      "required_clause": "HOT-003",
+      "required_statement": "酒店住宿明细"
+    },
+    {
+      "id": "s04",
+      "query": "报销材料中的发票金额不对，能手工修改吗？",
+      "required_clause": "INV-003",
+      "required_statement": "不得手工修改票面内容"
+    },
+    {
+      "id": "s05",
+      "query": "报销材料逾期才上交，会自动批准吗？",
+      "required_clause": "TIM-002",
+      "required_statement": "不自动拒绝，也不自动批准"
+    },
+    {
+      "id": "s06",
+      "query": "报销材料付款截图能替代有效票据吗？",
+      "required_clause": "INV-002",
+      "required_statement": "不能替代票据完成报销"
+    }
+  ]
+}
