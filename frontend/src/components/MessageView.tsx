@@ -16,11 +16,22 @@ function CitationList({ citations }: { citations: Citation[] }) {
   </div>;
 }
 
+const EXPENSE_SUBMISSION_NOTES = [
+  "提交后进入待审核状态，尚不代表审批通过或款项支付。",
+  "提交后进入待审核，不会自动付款。",
+] as const;
+
 function ActionCard({ action, onConfirm, onCancel, disabled }: { action: ActionProposal; onConfirm: () => void; onCancel: () => void; disabled: boolean }) {
+  const isExpenseSubmission = action.tool_name === "submit_expense";
+  const summary = action.summary;
+  const tail = isExpenseSubmission ? EXPENSE_SUBMISSION_NOTES.find((note) => summary.endsWith(note)) : undefined;
+  const detail = tail ? summary.slice(0, -tail.length).trimEnd() : summary;
+  const note = tail ?? (isExpenseSubmission && !EXPENSE_SUBMISSION_NOTES.some((item) => summary.includes(item)) ? EXPENSE_SUBMISSION_NOTES[1] : undefined);
   return <div className="action-card">
     <div className="action-icon"><ShieldCheck size={19} /></div>
-    <div className="action-content"><strong>需要你的确认</strong><p>{action.summary}</p>
-      <div className="action-buttons"><button className="confirm-button" disabled={disabled} onClick={onConfirm}>确认执行</button><button className="cancel-button" disabled={disabled} onClick={onCancel}>取消</button></div>
+    <div className="action-content"><strong>需要你的确认</strong><p>{detail}</p>
+      {note && <p>{note}</p>}
+      <div className="action-buttons"><button className="confirm-button" disabled={disabled} onClick={onConfirm}>{isExpenseSubmission ? "确认提交" : "确认执行"}</button><button className="cancel-button" disabled={disabled} onClick={onCancel}>取消</button></div>
     </div>
   </div>;
 }
